@@ -1,0 +1,53 @@
+name: .NET CI
+
+# 觸發條件：當有 push 或 Pull Request 時執行
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    # 使用 Ubuntu 環境（免費、快速）
+    runs-on: ubuntu-latest
+    
+    steps:
+    # Step 1: 下載程式碼
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    # Step 2: 安裝 .NET SDK
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+    
+    # Step 3: 還原 NuGet 套件
+    - name: Restore dependencies
+      run: dotnet restore LineBot.ClothingRecommendation/LineBot.ClothingRecommendation.sln
+    
+    # Step 4: 編譯專案
+    - name: Build
+      run: dotnet build LineBot.ClothingRecommendation/LineBot.ClothingRecommendation.sln --no-restore --configuration Release
+    
+    # Step 5: 執行測試
+    - name: Test
+      run: dotnet test LineBot.ClothingRecommendation/LineBot.ClothingRecommendation.sln --no-build --configuration Release --verbosity normal
+    
+    # Step 6: 收集測試覆蓋率
+    - name: Test with Coverage
+      run: dotnet test LineBot.ClothingRecommendation/LineBot.ClothingRecommendation.sln --no-build --configuration Release --collect:"XPlat Code Coverage"
+    
+    # Step 7: 生成覆蓋率報告
+    - name: Generate Coverage Report
+      run: |
+        dotnet tool install -g dotnet-reportgenerator-globaltool
+        reportgenerator -reports:LineBot.ClothingRecommendation/tests/**/coverage.cobertura.xml -targetdir:coveragereport -reporttypes:Html
+    
+    # Step 8: 上傳覆蓋率報告（可查看）
+    - name: Upload Coverage Report
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-report
+        path: coveragereport
