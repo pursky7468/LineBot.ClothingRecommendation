@@ -25,40 +25,46 @@ public class TemperatureRangeTests
     [Fact]
     public void FromRange_MinBelowAbsoluteZero_ShouldThrowDomainException()
     {
-        // Arrange & Act
-        Action act = () => TemperatureRange.FromRange(-300, 20);
+        // Arrange
+        int invalidMin = -300;
+        int validMax = 20;
+
+        // Act
+        Action act = () => TemperatureRange.FromRange(invalidMin, validMax);
 
         // Assert
         act.Should().Throw<DomainException>()
-        .WithMessage("*絕對零度*");  // 驗證錯誤訊息包含關鍵字
+            .Which.ErrorCode.Should().Be("INVALID_MIN_TEMPERATURE");
     }
+
     [Fact]
     public void FromRange_MaxBelowAbsoluteZero_ShouldThrowDomainException()
     {
         // Arrange
         int validMin = 10;
-        int invalidMax = -300;  // 低於絕對零度
+        int invalidMax = -300;
 
         // Act
         Action act = () => TemperatureRange.FromRange(validMin, invalidMax);
 
         // Assert
         act.Should().Throw<DomainException>()
-            .WithMessage("*絕對零度*");
+            .Which.ErrorCode.Should().Be("INVALID_MAX_TEMPERATURE");
     }
+
     [Fact]
     public void FromRange_MinGreaterThanMax_ShouldThrowDomainException()
     {
         // Arrange
         int min = 30;
-        int max = 10;  // Min > Max（不合理）
+        int max = 10;
 
         // Act
         Action act = () => TemperatureRange.FromRange(min, max);
 
         // Assert
         act.Should().Throw<DomainException>()
-            .WithMessage("*最低溫度*最高溫度*");  // 驗證錯誤訊息提到兩個溫度
+            .Which.ErrorCode.Should().Be("INVALID_TEMPERATURE_RANGE");
     }
     [Fact]
     public void FromRange_MinEqualsMax_ShouldSucceed()
