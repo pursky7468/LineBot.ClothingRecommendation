@@ -513,11 +513,10 @@
 
 #### 測試階段
 - [x] 建立測試：5 個
-- [x] 相等性測試：4 個
+- [x] 相等性測試：5 個（含 DifferentMinValues）
 - [x] HashCode 測試：2 個
 - [x] 業務邏輯測試：5 個
-- [x] 邊界值測試：5 個
-- [x] 總計：21 個測試，100% 覆蓋率
+- [x] 總計：17 個測試，100% 覆蓋率
 
 #### Code Review
 - [x] 依賴方向正確
@@ -529,6 +528,195 @@
 #### Git 提交
 - [x] Commit message 清楚
 - [x] Push 成功
-- [x] CI 通過（修正中文編碼問題後）
+- [x] CI 通過
 - [x] PROGRESS.md 已更新
 - [x] DECISIONS.md 已更新
+
+---
+
+### ClothingItem Entity (2025-11-02) ✨ NEW
+
+#### 設計階段
+- [x] 確認是 Entity（有識別性、生命週期）
+- [x] 確認屬性：Id, Name, Category, SuitableTemperature, PrimaryColor, IsActive
+- [x] 確認組合 Value Objects：TemperatureRange
+- [x] 確認業務方法：IsSuitableFor, Deactivate
+- [x] 確認業務規則：Name 不可空、TemperatureRange 不可空
+- [x] 確認邊界值：溫度範圍邊界、Null 處理
+
+#### 實作階段
+- [x] 有唯一 ID（Guid）
+- [x] 所有屬性 private set
+- [x] 私有建構函數
+- [x] 靜態工廠方法 Create
+- [x] 業務邏輯封裝在方法中（不是 setter）
+- [x] 組合 Value Objects（TemperatureRange）
+- [x] 驗證業務規則
+- [x] 拋出 DomainException
+
+#### 測試階段
+- [x] 建立測試：3 個（正常、無效 Name、Null TemperatureRange）
+- [x] 業務規則測試：2 個
+- [x] IsSuitableFor 測試：7 個
+  - [x] 範圍內
+  - [x] 低於範圍
+  - [x] 高於範圍
+  - [x] 範圍最小值（邊界）
+  - [x] 範圍最大值（邊界）
+  - [x] IsActive = false
+  - [x] Temperature = null
+- [x] Deactivate 測試：2 個（設定 false、冪等性）
+- [x] 總計：12 個測試，100% 覆蓋率
+
+#### Code Review
+- [x] Entity 有 Id
+- [x] 使用私有建構函數
+- [x] 使用工廠方法 Create
+- [x] 組合 Value Objects（TemperatureRange）
+- [x] 業務邏輯在方法內（不是 public setter）
+- [x] 所有測試通過
+- [x] 邊界值完整測試
+- [x] Null 防禦測試
+
+#### Git 提交
+- [x] Commit message 清楚
+- [x] Push 成功
+- [x] CI 通過
+- [x] PROGRESS.md 已更新
+- [x] DECISIONS.md 已更新
+- [x] CHECKLIST.md 已更新
+
+---
+
+## 📊 測試完整性評估檢查清單（新增）✨
+
+### Level 1: 基本測試（必須）
+- [ ] Code Coverage > 80%（Entity）/ 100%（Value Object）
+- [ ] 正常流程測試（Happy Path）
+- [ ] 主要錯誤情況（Error Cases）
+- [ ] 業務規則驗證
+
+### Level 2: 邊界值測試（應該）
+- [ ] 範圍最小值
+- [ ] 範圍最大值
+- [ ] 剛好超出範圍的值
+- [ ] Null 值處理
+
+### Level 3: 等價類測試（應該）
+- [ ] 每個等價類有代表值
+- [ ] 邊界附近的值
+- [ ] 無效輸入類別
+
+### Level 4: 狀態測試（Entity 專用）
+- [ ] 狀態轉換正確
+- [ ] 不變性約束（Invariants）
+- [ ] 冪等性（如果適用）
+
+### Level 5: 組合測試（如果有組合）
+- [ ] 組合 Value Objects 正確運作
+- [ ] 依賴方法被正確呼叫
+- [ ] 邊界情況組合
+
+### Level 6: 防禦性測試（建議）
+- [ ] Null 參數處理
+- [ ] ArgumentNullException
+- [ ] ArgumentException
+
+---
+
+## 🎯 TDD 實踐檢查清單（新增）✨
+
+### 紅燈階段（Red）
+- [ ] 測試先寫
+- [ ] 測試會失敗（真正的紅燈，不是編譯錯誤）
+- [ ] 測試失敗原因正確
+- [ ] 測試命名清楚（Method_Scenario_ExpectedResult）
+
+### 綠燈階段（Green）
+- [ ] 寫最小實作讓測試通過
+- [ ] 不過度設計
+- [ ] 所有測試都通過
+- [ ] 編譯無警告
+
+### 重構階段（Refactor）
+- [ ] 消除重複程式碼
+- [ ] 改善命名
+- [ ] 提取方法/類別
+- [ ] 測試仍然通過
+- [ ] 覆蓋率沒有下降
+
+### 測試依賴檢查
+- [ ] 測試不依賴未測試的方法
+- [ ] 測試順序正確（簡單 → 複雜）
+- [ ] 測試獨立性（可單獨執行）
+
+---
+
+## 📈 測試品質標準（新增）✨
+
+### 測試命名
+- [ ] 使用 `MethodName_Scenario_ExpectedResult` 格式
+- [ ] 名稱清楚表達測試意圖
+- [ ] 避免技術術語，使用業務語言
+
+### 測試結構
+- [ ] 使用 AAA 模式（Arrange-Act-Assert）
+- [ ] 每個測試只驗證一件事
+- [ ] 不包含邏輯分支（if/else）
+- [ ] 不依賴其他測試（獨立性）
+- [ ] Arrange 區塊準備充分
+- [ ] Act 區塊只有一行呼叫
+- [ ] Assert 區塊驗證充分
+
+### 斷言品質
+- [ ] 使用 FluentAssertions（可讀性高）
+- [ ] 斷言具體值（不是只檢查 not null）
+- [ ] 錯誤訊息清楚
+- [ ] 驗證 ErrorCode 而非中文訊息
+
+### 測試覆蓋
+- [ ] 正向測試（應該成功的）
+- [ ] 負向測試（應該失敗的）
+- [ ] 邊界值測試
+- [ ] 特殊情況測試（null, empty, etc.）
+
+---
+
+## 🔍 Code Review 檢查清單（強化）✨
+
+### 架構檢查
+- [ ] 依賴方向正確（外層 → 內層）
+- [ ] Domain 無外部依賴
+- [ ] 使用介面定義抽象
+- [ ] Entity 有識別性（Id）
+- [ ] Value Object 不可變
+
+### Entity 特定檢查
+- [ ] 有唯一 ID（Guid）
+- [ ] 使用私有建構函數
+- [ ] 使用工廠方法創建
+- [ ] 業務邏輯封裝在方法中
+- [ ] 不暴露 public setter
+- [ ] 正確組合 Value Objects
+
+### Value Object 特定檢查
+- [ ] 繼承 ValueObject 基礎類別
+- [ ] 所有屬性 private set
+- [ ] 實作 GetEqualityComponents()
+- [ ] 有靜態工廠方法（如需要）
+- [ ] 不可變性（immutable）
+
+### 程式碼品質
+- [ ] 命名清楚（使用業務語言）
+- [ ] 方法單一職責
+- [ ] 遵循 SOLID 原則
+- [ ] 沒有重複程式碼
+- [ ] 錯誤處理完整
+
+### 測試品質
+- [ ] 測試覆蓋率達標
+- [ ] 測試命名清楚
+- [ ] 測試獨立性
+- [ ] 測試可讀性
+- [ ] 邊界值完整
+- [ ] Null 處理完整
