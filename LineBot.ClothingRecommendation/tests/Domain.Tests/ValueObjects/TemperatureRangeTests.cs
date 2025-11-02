@@ -96,6 +96,17 @@ public class TemperatureRangeTests
         range1.Equals(range2).Should().BeTrue();  // Equals 方法
     }
     [Fact]
+    public void Equals_DifferentMinValues_ShouldNotBeEqual()
+    {
+        // Arrange
+        var range1 = TemperatureRange.FromRange(10, 30);
+        var range2 = TemperatureRange.FromRange(15, 30);  // Min 不同
+
+        // Act & Assert
+        range1.Should().NotBe(range2);
+        (range1 != range2).Should().BeTrue();
+    }
+    [Fact]
     public void Equals_DifferentMaxValues_ShouldNotBeEqual()
     {
         // Arrange
