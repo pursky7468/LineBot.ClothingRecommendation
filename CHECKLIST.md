@@ -588,6 +588,71 @@
 
 ---
 
+---
+
+### User Entity (2025-11-03) ✨ NEW
+
+#### 設計階段
+- [x] 確認是 Entity（有識別性、生命週期）
+- [x] 確認是 Aggregate Root（未來可能控制 UserPreference）
+- [x] 確認屬性：Id, LineUserId, DisplayName, Location, CreatedAt, UpdatedAt
+- [x] 確認業務方法：UpdateDisplayName, UpdateLocation
+- [x] 確認業務規則：LineUserId 不可空、DisplayName 不可空、Location 可選
+- [x] 確認時間戳記設計：CreatedAt（建立時間）、UpdatedAt（最後更新時間）
+- [x] 確認外部識別碼：Id（內部）vs LineUserId（外部整合）
+
+#### 實作階段
+- [x] 有唯一 ID（Guid）
+- [x] 有外部識別碼（LineUserId - LINE 平台整合）
+- [x] 所有屬性 private set
+- [x] 私有建構函數
+- [x] 靜態工廠方法 Create
+- [x] 業務邏輯封裝在方法中（UpdateDisplayName, UpdateLocation）
+- [x] 時間戳記追蹤（CreatedAt, UpdatedAt）
+- [x] 使用 UTC 時間（避免時區問題）
+- [x] 驗證業務規則（LineUserId、DisplayName 必填）
+- [x] 拋出 DomainException
+
+#### 測試階段
+- [x] 建立測試：4 個
+  - [x] Create_ValidInput（正常建立）
+  - [x] Create_InvalidLineUserId（Theory × 3）
+  - [x] Create_InvalidDisplayName（Theory × 3）
+- [x] 業務邏輯測試：9 個
+  - [x] UpdateDisplayName_ValidName（正常更新）
+  - [x] UpdateDisplayName_InvalidName（Theory × 3）
+  - [x] UpdateLocation_ValidLocation（正常更新）
+  - [x] UpdateLocation_UpdatesTimestamp（時間戳記更新）
+- [x] 總計：7 個測試方法，展開成 13 筆測試案例，100% 覆蓋率
+
+#### Code Review
+- [x] Entity 有唯一 Id
+- [x] 有外部識別碼（LineUserId）
+- [x] 使用私有建構函數
+- [x] 使用工廠方法 Create
+- [x] 業務邏輯在方法內（不是 public setter）
+- [x] 時間戳記正確更新
+- [x] 使用 UTC 時間
+- [x] 所有測試通過
+- [x] Theory 測試正確展開（3 × InlineData）
+- [x] BeCloseTo 正確處理時間比較
+
+#### Git 提交
+- [x] Commit message 清楚
+- [x] Push 成功
+- [x] CI 通過
+- [x] PROGRESS.md 已更新
+- [x] DECISIONS.md 已更新
+- [x] CHECKLIST.md 已更新
+
+#### 特殊學習點
+- [x] 理解 Theory vs Fact（測試數量計算）
+- [x] 理解時間戳記設計（CreatedAt = UpdatedAt 在建立時）
+- [x] 理解 UTC 時間的重要性（避免時區問題）
+- [x] 理解可選欄位設計（Location 可為 null）
+- [x] 理解業務規則文檔化（TODO 標記）
+- [x] 批判性思考：質疑業務規則來源
+
 ## 📊 測試完整性評估檢查清單（新增）✨
 
 ### Level 1: 基本測試（必須）

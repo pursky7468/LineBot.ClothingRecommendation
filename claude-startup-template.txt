@@ -1,0 +1,21 @@
+=== LINE Bot 專案快速啟動 ===
+
+你好！我正在開發 LINE Bot 衣物推薦系統。
+
+**當前狀態**: Sprint 1 (85%)
+- ✅ 已完成: User Entity (100%, 13 測試)
+- 🎯 下一步: OutfitCoordinator Domain Service
+
+**請先閱讀**:
+C:\GitSource\linebot-clothing-recommendation\QUICK-START.md
+
+**專案位置**:
+- 本地: C:\GitSource\linebot-clothing-recommendation\LineBot.ClothingRecommendation
+- GitHub: https://github.com/pursky7468/LineBot.ClothingRecommendation
+
+**開始前請**:
+1. 確認您的理解程度（評分 1-10）
+2. 如果 < 8 分，提問澄清
+3. 用 TDD 方式引導我（不要直接給答案）
+
+開始吧！
