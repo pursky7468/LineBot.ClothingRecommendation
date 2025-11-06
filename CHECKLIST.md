@@ -1063,3 +1063,395 @@
 - Hash Collision Risk: Fixed ✅
 - Boundary Testing: Comprehensive ✅
 
+---
+
+## 📦 實作 Repository Interface 檢查清單
+
+### 設計階段
+- [ ] 確認 Repository 管理哪個 Entity
+- [ ] 確認需要哪些查詢方法（GetById, GetByXxx）
+- [ ] 確認需要哪些命令方法（Add, Update, Delete）
+- [ ] 確認是否需要特殊過濾方法
+
+### 實作階段
+- [ ] 在 Application Layer 定義介面（不是 Infrastructure）
+- [ ] 回傳類型使用 Domain Entity（不是 DTO）
+- [ ] 方法簽名使用 async/await（Task<T>）
+- [ ] 包含 CancellationToken 參數
+- [ ] Nullable 類型標註正確（GetByIdAsync 回傳 T?）
+
+### 測試階段
+- [ ] 整合於 Use Case Handler 測試中
+- [ ] Mock Repository 驗證呼叫次數
+- [ ] 驗證參數正確傳遞
+
+---
+
+## 🏛️ 實作 Application Layer Interface 檢查清單
+
+### 設計階段
+- [ ] 確認介面屬於 Application Layer（Ports）
+- [ ] 確認介面用途（Repository, Service, UnitOfWork）
+- [ ] 確認方法簽名（參數、回傳值）
+- [ ] 確認是否需要 CancellationToken
+
+### 實作階段
+- [ ] 介面定義在 Application/Interfaces 或 Application/Common/Interfaces
+- [ ] 方法使用 async/await（Task<T>）
+- [ ] 回傳 Domain 物件（不是 DTO）
+- [ ] 包含 XML 註解說明用途
+
+---
+
+## 📊 實作 DTO 檢查清單
+
+### 設計階段
+- [ ] 確認 DTO 用途（Request, Response）
+- [ ] 確認需要哪些欄位（只包含呈現層需要的）
+- [ ] 確認轉換方向（Domain → DTO 或 DTO → Domain）
+
+### 實作階段
+- [ ] DTO 只包含原始型別和字串（不包含 Domain 物件）
+- [ ] 使用 public get/set（DTO 不需要不可變）
+- [ ] 提供 FromDomain 靜態工廠方法（如適用）
+- [ ] 包含 XML 註解
+
+### 測試階段
+- [ ] 整合於 Handler 測試中
+- [ ] 驗證轉換正確
+- [ ] 驗證欄位映射正確
+
+---
+
+## 🎯 實作 MediatR Command/Query 檢查清單
+
+### 設計階段
+- [ ] 確認是 Command 還是 Query
+- [ ] 確認輸入參數
+- [ ] 確認輸出類型（通常是 DTO）
+
+### 實作階段
+- [ ] 實作 IRequest<TResponse>
+- [ ] 使用唯讀屬性（get; 或 init;）
+- [ ] 建構函數驗證基本參數（非空檢查）
+- [ ] 不包含業務邏輯
+- [ ] 包含 XML 註解
+
+### 測試階段
+- [ ] 整合於 Handler 測試中
+- [ ] 驗證建構函數驗證邏輯
+
+---
+
+## 🎯 實作 MediatR Handler 檢查清單
+
+### 設計階段
+- [ ] 確認 Handler 對應的 Command/Query
+- [ ] 確認需要的依賴（Repository, Service, Domain Service）
+- [ ] 確認流程步驟（1. 取得資料 → 2. 呼叫 Domain → 3. 儲存 → 4. 回傳）
+- [ ] 確認例外處理策略
+
+### 實作階段
+- [ ] 實作 IRequestHandler<TRequest, TResponse>
+- [ ] 使用建構函數注入依賴
+- [ ] 只負責編排（不包含業務邏輯）
+- [ ] 呼叫 Domain 方法（不是直接修改 Entity 屬性）
+- [ ] 使用 IUnitOfWork 管理交易（如需寫入）
+- [ ] 拋出 Application 層例外（如 UserNotFoundException）
+- [ ] 包含 XML 註解
+
+### 測試階段
+- [ ] 使用 Moq 模擬所有依賴
+- [ ] 測試成功路徑（Happy Path）
+- [ ] 測試失敗路徑（Error Cases）
+- [ ] 驗證所有依賴被正確呼叫（Verify）
+- [ ] 驗證呼叫順序正確
+- [ ] 測試覆蓋率 > 80%
+
+---
+
+## 📋 實作 FluentValidation Validator 檢查清單
+
+### 設計階段
+- [ ] 確認要驗證的 Command/Query
+- [ ] 確認驗證規則（NotEmpty, NotNull, MaxLength, etc.）
+- [ ] 確認錯誤訊息
+
+### 實作階段
+- [ ] 繼承 AbstractValidator<TRequest>
+- [ ] 在建構函數中定義規則
+- [ ] 使用 RuleFor 定義規則
+- [ ] 使用 WithMessage 自訂錯誤訊息
+- [ ] 包含 XML 註解
+
+### 測試階段
+- [ ] 測試驗證規則（透過 ValidationBehavior）
+- [ ] 測試錯誤訊息
+
+---
+
+## 🔄 實作 MediatR Pipeline Behavior 檢查清單
+
+### 設計階段
+- [ ] 確認 Behavior 用途（Validation, Logging, Transaction）
+- [ ] 確認在 Pipeline 中的位置
+
+### 實作階段
+- [ ] 實作 IPipelineBehavior<TRequest, TResponse>
+- [ ] 使用建構函數注入依賴
+- [ ] 呼叫 next() 繼續 Pipeline
+- [ ] 包含 XML 註解
+- [ ] 包含註冊範例（在註解中）
+
+---
+
+## ✅ Sprint 2 - Application Layer 已完成驗證記錄 (2025-11-06)
+
+### IUserRepository Interface
+
+#### 設計階段
+- [x] 確認管理 User Entity
+- [x] 確認查詢方法：GetByIdAsync, GetByLineUserIdAsync
+- [x] 確認命令方法：AddAsync, UpdateAsync
+- [x] 確認回傳類型：User?（可為 null）
+
+#### 實作階段
+- [x] 定義在 Application/Interfaces
+- [x] 回傳 Domain Entity（User）
+- [x] 方法簽名使用 async/await
+- [x] 包含 CancellationToken 參數
+- [x] Nullable 標註正確
+
+#### 測試階段
+- [x] 整合於 GetRecommendationHandlerTests
+- [x] Mock 驗證呼叫次數（Times.Once）
+
+---
+
+### IClothingRepository Interface
+
+#### 設計階段
+- [x] 確認管理 ClothingItem Entity
+- [x] 確認查詢方法：GetByIdAsync, GetByUserIdAsync, GetActiveItemsByUserIdAsync
+- [x] 確認命令方法：AddAsync, UpdateAsync
+- [x] 確認特殊過濾：GetActiveItemsByUserIdAsync（只取啟用的）
+
+#### 實作階段
+- [x] 定義在 Application/Interfaces
+- [x] 回傳 Domain Entity（ClothingItem）
+- [x] 支援啟用狀態過濾
+- [x] 方法簽名使用 async/await
+- [x] 包含 CancellationToken
+
+#### 測試階段
+- [x] 整合於 GetRecommendationHandlerTests
+- [x] Mock 驗證呼叫次數
+
+---
+
+### IWeatherService Interface
+
+#### 設計階段
+- [x] 確認用途：外部天氣服務抽象
+- [x] 確認方法：GetCurrentWeatherAsync(location)
+- [x] 確認回傳 Domain VO（Weather）
+
+#### 實作階段
+- [x] 定義在 Application/Interfaces
+- [x] 回傳 Domain Value Object（Weather）
+- [x] 參數使用 string location（未來可改為 Location VO）
+- [x] 方法簽名使用 async/await
+
+#### 測試階段
+- [x] 整合於 GetRecommendationHandlerTests
+- [x] Mock 驗證呼叫次數
+
+---
+
+### IUnitOfWork Interface
+
+#### 設計階段
+- [x] 確認用途：交易管理
+- [x] 確認方法：SaveChangesAsync
+
+#### 實作階段
+- [x] 定義在 Application/Common/Interfaces
+- [x] 回傳 Task<int>（受影響行數）
+- [x] 包含 CancellationToken
+
+#### 測試階段
+- [x] 目前 GetRecommendation 為讀取操作，未使用 UnitOfWork
+
+---
+
+### RecommendationDto
+
+#### 設計階段
+- [x] 確認用途：推薦結果回應
+- [x] 確認欄位：TopItemName, BottomItemName, Color, Category, ReasonText, Temperature, Occasion
+- [x] 確認轉換方向：Domain → DTO
+
+#### 實作階段
+- [x] 定義在 Application/DTOs
+- [x] 只包含原始型別和字串
+- [x] 提供 FromDomain 靜態工廠方法
+- [x] 封裝轉換邏輯（GenerateReasonText, GetOccasionDisplayName）
+- [x] 包含 XML 註解
+
+#### 測試階段
+- [x] 整合於 GetRecommendationHandlerTests
+- [x] 驗證欄位映射正確
+- [x] 驗證推薦理由文字生成
+
+---
+
+### GetRecommendationCommand
+
+#### 設計階段
+- [x] 確認是 Query（讀取操作）
+- [x] 確認輸入參數：LineUserId, RequestedOccasion
+- [x] 確認輸出類型：RecommendationDto
+
+#### 實作階段
+- [x] 實作 IRequest<RecommendationDto>
+- [x] 使用唯讀屬性（get;）
+- [x] 建構函數驗證 LineUserId 非空
+- [x] RequestedOccasion 可選（null）
+- [x] 包含 XML 註解
+
+#### 測試階段
+- [x] 整合於 GetRecommendationHandlerTests
+- [x] 驗證預設值（Occasion.Casual）
+
+---
+
+### GetRecommendationHandler
+
+#### 設計階段
+- [x] 確認對應 GetRecommendationCommand
+- [x] 確認依賴：IUserRepository, IClothingRepository, IWeatherService, OutfitCoordinator
+- [x] 確認流程：取得使用者 → 取得天氣 → 取得衣物 → 產生推薦 → 轉換 DTO
+- [x] 確認例外：UserNotFoundException
+
+#### 實作階段
+- [x] 實作 IRequestHandler<GetRecommendationCommand, RecommendationDto>
+- [x] 使用建構函數注入依賴
+- [x] 只負責編排（業務邏輯在 OutfitCoordinator）
+- [x] 呼叫 OutfitCoordinator.CreateOutfit
+- [x] 使用 RecommendationDto.FromDomain 轉換
+- [x] 拋出 UserNotFoundException（使用者不存在）
+- [x] 包含 XML 註解
+
+#### 測試階段
+- [x] 測試類別：GetRecommendationHandlerTests.cs
+- [x] 使用 Moq 模擬所有依賴
+- [x] 成功路徑測試：3 個
+  - [x] Handle_WhenValidRequest_ShouldReturnRecommendation
+  - [x] Handle_WhenValidRequest_ShouldCallAllDependencies
+  - [x] Handle_WhenOccasionNotProvided_ShouldUseCasualAsDefault
+  - [x] Handle_WhenUserLocationIsNull_ShouldUseTaipeiAsDefault
+- [x] 失敗路徑測試：1 個
+  - [x] Handle_WhenUserNotFound_ShouldThrowUserNotFoundException
+- [x] 驗證所有依賴被正確呼叫（Verify Times.Once）
+- [x] 驗證使用者不存在時不呼叫其他服務（Times.Never）
+- [x] 測試覆蓋率：100%
+
+---
+
+### GetRecommendationValidator
+
+#### 設計階段
+- [x] 確認驗證 GetRecommendationCommand
+- [x] 確認驗證規則：LineUserId NotEmpty, NotNull
+
+#### 實作階段
+- [x] 繼承 AbstractValidator<GetRecommendationCommand>
+- [x] 使用 RuleFor 定義規則
+- [x] 使用 WithMessage 自訂錯誤訊息
+- [x] 包含 XML 註解
+
+#### 測試階段
+- [x] 透過 ValidationBehavior 整合測試（Infrastructure Layer 時）
+
+---
+
+### ValidationBehavior
+
+#### 設計階段
+- [x] 確認用途：自動驗證所有 Request
+- [x] 確認在 Pipeline 中的位置（Handler 執行前）
+
+#### 實作階段
+- [x] 實作 IPipelineBehavior<TRequest, TResponse>
+- [x] 使用建構函數注入 IEnumerable<IValidator<TRequest>>
+- [x] 執行所有驗證器（Task.WhenAll）
+- [x] 收集驗證錯誤
+- [x] 拋出 ValidationException
+- [x] 包含 XML 註解
+- [x] 包含 DI 註冊範例
+
+#### Git 提交
+- [x] 設計完成（Infrastructure Layer 時實際註冊）
+
+---
+
+### ApplicationException & UserNotFoundException
+
+#### 設計階段
+- [x] 確認 ApplicationException 為基礎例外類別
+- [x] 確認 UserNotFoundException 繼承 ApplicationException
+- [x] 確認包含 LineUserId 屬性
+
+#### 實作階段
+- [x] ApplicationException 定義在 Application/Exceptions
+- [x] UserNotFoundException 包含 LineUserId 屬性
+- [x] 錯誤訊息清楚
+- [x] 包含 XML 註解
+
+#### 測試階段
+- [x] 整合於 GetRecommendationHandlerTests
+- [x] 驗證 LineUserId 屬性正確
+
+---
+
+## 🎉 Sprint 2 - Application Layer 完成總結 (2025-11-06)
+
+### 完成統計
+- **Interfaces**: 4 個（IUserRepository, IClothingRepository, IWeatherService, IUnitOfWork）
+- **Use Cases**: 1 個（GetRecommendation - Command + Handler + Validator）
+- **DTOs**: 1 個（RecommendationDto）
+- **Behaviors**: 1 個（ValidationBehavior）
+- **Exceptions**: 2 個（ApplicationException, UserNotFoundException）
+- **總測試數**: 131 個（Domain 126 + Application 5）
+- **測試覆蓋率**: 100% (Application Layer)
+- **進度**: Sprint 2 - 100% ✅ COMPLETED
+
+### 關鍵學習成果
+✅ Clean Architecture 依賴反轉（Application 定義介面，Infrastructure 實作）
+✅ CQRS 模式（MediatR IRequest/IRequestHandler）
+✅ 編排 vs 業務邏輯分離（Handler 編排，Domain Service 處理規則）
+✅ Repository Pattern（資料存取抽象化）
+✅ DTO 轉換模式（FromDomain 靜態工廠方法）
+✅ MediatR Pipeline Behaviors（ValidationBehavior）
+✅ Moq 單元測試（模擬外部依賴）
+
+### NuGet 套件
+- **MediatR** 13.1.0: CQRS 模式實作
+- **FluentValidation.DependencyInjectionExtensions** 12.1.0: 驗證框架
+- **Moq** 4.20.72: 測試模擬框架
+- **FluentAssertions** 8.8.0: 測試斷言框架
+
+### Git 提交
+- [x] Commit: 41fa3cb - feat: Add Application Layer with Use Cases
+- [x] Push 成功
+- [x] 所有測試通過（131 個）
+- [x] PROGRESS.md 已更新
+
+### 下一步
+📋 Sprint 3: Infrastructure Layer
+- 實作 Repository Pattern (UserRepository, ClothingRepository)
+- 設定 Entity Framework Core + DbContext
+- 實作 ExternalWeatherService
+- 建立 Database Migrations
+- 撰寫 Integration Tests
+

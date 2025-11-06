@@ -188,4 +188,62 @@
 
 ---
 
+## 🏗️ Application Layer 決策
+
+### ADR-026: Application Layer 依賴反轉原則 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-06
+- **摘要**: Application Layer 定義 Interfaces（Ports），Infrastructure Layer 實作
+- **詳細**: `DECISIONS-DETAILED.md#ADR-026`
+
+### ADR-027: 使用 MediatR 實作 CQRS 模式 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-06
+- **摘要**: Command/Query 解耦，使用 IRequest/IRequestHandler 模式
+- **詳細**: `DECISIONS-DETAILED.md#ADR-027`
+
+### ADR-028: DTO 轉換使用 FromDomain 靜態工廠方法 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-06
+- **摘要**: 封裝轉換邏輯，避免在 Handler 中散落轉換程式碼
+- **詳細**: `DECISIONS-DETAILED.md#ADR-028`
+
+### ADR-029: Handler 只負責編排，不含業務邏輯 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-06
+- **摘要**: 業務規則在 Domain Layer，Handler 只編排流程
+- **詳細**: `DECISIONS-DETAILED.md#ADR-029`
+
+### ADR-030: FluentValidation + ValidationBehavior 自動驗證 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-06
+- **摘要**: MediatR Pipeline 自動驗證，避免重複驗證程式碼
+- **詳細**: `DECISIONS-DETAILED.md#ADR-030`
+
+### ADR-031: Repository Interface 設計原則 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-06
+- **摘要**: 回傳 Domain Entity，使用 async/await，包含 CancellationToken
+- **詳細**: `DECISIONS-DETAILED.md#ADR-031`
+
+### ADR-032: IWeatherService location 參數使用 string ✨ NEW
+- **狀態**: 已採納（技術債）
+- **日期**: 2025-11-06
+- **摘要**: MVP 階段使用 string，未來應改為 Location Value Object
+- **詳細**: `DECISIONS-DETAILED.md#ADR-032`
+
+### ADR-033: GetRecommendation 使用預設值策略 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-06
+- **摘要**: Occasion 預設 Casual，Location 預設 Taipei
+- **詳細**: `DECISIONS-DETAILED.md#ADR-033`
+
+### ADR-034: Application Layer 例外設計 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-06
+- **摘要**: ApplicationException 與 DomainException 分離，UserNotFoundException 包含 LineUserId
+- **詳細**: `DECISIONS-DETAILED.md#ADR-034`
+
+---
+
 **最後更新**: 2025-11-06
