@@ -25,17 +25,33 @@ public class TemperatureTests
         temperature.Celsius.Should().Be(25);  // ← 要求有 Celsius 屬性
     }
     // 新增：第三個測試 - 驗證業務規則
-    [Fact]
-    public void FromCelsius_BelowAbsoluteZero_ShouldThrowDomainException()
+    [Theory]
+    [InlineData(-274)]       // 低於絕對零度
+    [InlineData(-300)]       // 遠低於絕對零度
+    [InlineData(int.MinValue)]  // 極端值
+    public void FromCelsius_BelowAbsoluteZero_ShouldThrowDomainException(int invalidCelsius)
     {
-        // Arrange
-        // 無需準備
-
         // Act
-        Action act = () => Temperature.FromCelsius(-300);
+        Action act = () => Temperature.FromCelsius(invalidCelsius);
 
         // Assert
-        act.Should().Throw<DomainException>();
+        act.Should().Throw<DomainException>()
+            .Which.ErrorCode.Should().Be("INVALID_TEMPERATURE");
+    }
+
+    [Theory]
+    [InlineData(-273)]  // 絕對零度邊界（應該成功）
+    [InlineData(-272)]  // 高於絕對零度
+    [InlineData(0)]     // 冰點
+    [InlineData(100)]   // 沸點
+    [InlineData(50)]    // 一般溫度
+    public void FromCelsius_AtOrAboveAbsoluteZero_ShouldSucceed(int validCelsius)
+    {
+        // Act
+        var temperature = Temperature.FromCelsius(validCelsius);
+
+        // Assert
+        temperature.Celsius.Should().Be(validCelsius);
     }
     [Fact]
     public void Equals_SameTemperature_ShouldBeEqual()

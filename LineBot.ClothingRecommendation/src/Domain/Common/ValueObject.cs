@@ -34,14 +34,21 @@ public abstract class ValueObject
 
     /// <summary>
     /// 取得雜湊碼（用於 Dictionary、HashSet 等集合）
+    /// 使用標準的 hash combining 算法（類似 Java 的 hashCode）
     /// </summary>
     public override int GetHashCode()
     {
-        // 將所有屬性的 HashCode 組合起來
-        // 使用 XOR (^) 運算子組合多個 HashCode
-        return GetEqualityComponents()
-            .Select(x => x?.GetHashCode() ?? 0)  // 處理 null 的情況
-            .Aggregate((x, y) => x ^ y);          // 用 XOR 組合
+        unchecked  // 允許整數溢位（對 hash code 來說這是可接受的）
+        {
+            // 使用質數 17 作為初始值，31 作為乘數（標準做法）
+            // 這樣可以：
+            // 1. 避免 XOR 的對稱性問題（a^b == b^a）
+            // 2. 避免相同值抵消的問題（a^a == 0）
+            // 3. 確保順序影響 hash code（hash(a,b) != hash(b,a)）
+            return GetEqualityComponents()
+                .Select(x => x?.GetHashCode() ?? 0)
+                .Aggregate(17, (hash, value) => hash * 31 + value);
+        }
     }
 
     /// <summary>
