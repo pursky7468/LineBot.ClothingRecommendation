@@ -111,6 +111,42 @@
 - **摘要**: 合理推測 + 標記 TODO + 向架構師確認
 - **詳細**: `DECISIONS-DETAILED.md#ADR-018`
 
+### ADR-019: OutfitCoordinator 作為 Domain Service ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-06
+- **摘要**: 穿搭推薦邏輯跨越多個 Entity，使用 Domain Service 封裝
+- **詳細**: `DECISIONS-DETAILED.md#ADR-019`
+
+### ADR-020: OutfitCoordinator MVP 實作策略 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-06
+- **摘要**: 先實作基本功能（溫度過濾+選擇），配色和場合過濾留待未來
+- **詳細**: `DECISIONS-DETAILED.md#ADR-020`
+
+### ADR-021: Color Value Object 設計 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-06
+- **摘要**: 使用十六進位格式（#RRGGBB），正則表達式驗證，預定義常用顏色
+- **詳細**: `DECISIONS-DETAILED.md#ADR-021`
+
+### ADR-022: Outfit Entity 設計 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-06
+- **摘要**: 穿搭組合作為 Entity，驗證類別正確性（Top/Bottom）
+- **詳細**: `DECISIONS-DETAILED.md#ADR-022`
+
+### ADR-023: ClothingItem 升級使用 Color VO ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-06
+- **摘要**: 從 string PrimaryColor 升級為 Color VO，避免原始型別氾濫
+- **詳細**: `DECISIONS-DETAILED.md#ADR-023`
+
+### ADR-024: Weather Value Object 組合設計 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-06
+- **摘要**: Weather 組合 Temperature，未來可擴展（濕度、降雨機率）
+- **詳細**: `DECISIONS-DETAILED.md#ADR-024`
+
 ---
 
 ## 📋 測試策略
@@ -143,4 +179,4 @@
 
 ---
 
-**最後更新**: 2025-11-03
+**最後更新**: 2025-11-06
