@@ -19,9 +19,7 @@ public class ClothingItem
 
     // 組合 Value Objects
     public TemperatureRange SuitableTemperature { get; private set; }
-
-    // 簡化屬性（暫時用原始型別）
-    public string PrimaryColor { get; private set; }
+    public Color PrimaryColor { get; private set; }
 
     // 狀態
     public bool IsActive { get; private set; }
@@ -34,7 +32,7 @@ public class ClothingItem
         string name,
         ClothingCategory category,
         TemperatureRange suitableTemperature,
-        string primaryColor)
+        Color primaryColor)
     {
         // 業務規則驗證
         if (string.IsNullOrWhiteSpace(name))
@@ -49,6 +47,13 @@ public class ClothingItem
             throw new DomainException(
                 "溫度範圍不可為空",
                 "INVALID_TEMPERATURE_RANGE");
+        }
+
+        if (primaryColor == null)
+        {
+            throw new DomainException(
+                "顏色不可為空",
+                "INVALID_COLOR");
         }
         // 建立實例並設定屬性
         return new ClothingItem

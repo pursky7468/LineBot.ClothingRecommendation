@@ -13,6 +13,8 @@ C:\GitSource\linebot-clothing-recommendation\QUICK-START.md
 - 本地: C:\GitSource\linebot-clothing-recommendation\LineBot.ClothingRecommendation
 - GitHub: https://github.com/pursky7468/LineBot.ClothingRecommendation
 
+你可以使用execute command查看git log的history commit
+
 **開始前請**:
 1. 確認您的理解程度（評分 1-10）
 2. 如果 < 8 分，提問澄清
