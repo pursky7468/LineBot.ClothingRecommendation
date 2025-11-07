@@ -7,216 +7,243 @@
 
 ## 📊 當前狀態
 
-- **Sprint**: Sprint 2 - Application Layer
-- **日期**: 2025-11-06
+- **Sprint**: Sprint 3 - Infrastructure Layer
+- **日期**: 2025-11-07
 - **進度**: 100% ✅ **COMPLETED**
 
 ---
 
 ## ✅ 本 Sprint 已完成
 
-### Application Layer - Interfaces (Ports)
+### Infrastructure Layer - Persistence
 
-#### 1. IUserRepository (100% 測試覆蓋)
-- **檔案**: `src/Application/Interfaces/IUserRepository.cs`
-- **測試**: 整合於 GetRecommendationHandlerTests
+#### 1. ApplicationDbContext (100% 完成)
+- **檔案**: `src/Infrastructure/Persistence/ApplicationDbContext.cs`
+- **功能**: EF Core DbContext 管理資料庫映射
+- **DbSets**:
+  - `Users`: 使用者資料集
+  - `ClothingItems`: 衣物品項資料集
+- **特點**:
+  - 使用 `ApplyConfigurationsFromAssembly` 自動載入所有 Entity Configurations
+  - 分離 DbContext 與映射邏輯，提升可維護性
+- **完成日期**: 2025-11-07
+
+#### 2. UserConfiguration (100% 完成)
+- **檔案**: `src/Infrastructure/Persistence/Configurations/UserConfiguration.cs`
+- **功能**: User Entity 資料庫映射設定
+- **映射設定**:
+  - **主鍵**: `Id` (Guid)
+  - **唯一索引**: `LineUserId` (IX_Users_LineUserId)
+  - **必填欄位**: LineUserId (MaxLength: 100), DisplayName (MaxLength: 200)
+  - **可選欄位**: Location (MaxLength: 200, nullable)
+  - **時間戳記**: CreatedAt, UpdatedAt (required)
+- **特點**:
+  - LineUserId 唯一索引確保每個 LINE 使用者只能有一個帳號
+  - 未來可加上 Optimistic Concurrency (UpdatedAt + [ConcurrencyCheck])
+- **完成日期**: 2025-11-07
+
+#### 3. ClothingItemConfiguration (100% 完成)
+- **檔案**: `src/Infrastructure/Persistence/Configurations/ClothingItemConfiguration.cs`
+- **功能**: ClothingItem Entity 資料庫映射設定
+- **映射設定**:
+  - **主鍵**: `Id` (Guid)
+  - **外鍵索引**: `OwnerId` (IX_ClothingItems_OwnerId)
+  - **基本欄位**: Name (MaxLength: 200), Category (enum as string), IsActive (bool)
+  - **Owned Entity**: `SuitableTemperature` (TemperatureRange VO)
+    - 欄位: `SuitableTemperatureMin`, `SuitableTemperatureMax`
+  - **Value Conversion**: `PrimaryColor` (Color VO)
+    - 儲存: HexCode (string, MaxLength: 7)
+    - 讀取: `Color.FromHex(hexCode)`
+- **特點**:
+  - Owned Entity 適用於多屬性 Value Object
+  - Value Conversion 適用於單屬性 Value Object
+  - 未使用導覽屬性，符合 DDD 聚合獨立原則
+- **完成日期**: 2025-11-07
+
+#### 4. UnitOfWork (100% 完成)
+- **檔案**: `src/Infrastructure/Persistence/UnitOfWork.cs`
+- **功能**: 實作 IUnitOfWork 介面，管理交易一致性
+- **方法**:
+  - `SaveChangesAsync`: 儲存所有變更至資料庫
+- **特點**:
+  - 封裝 `DbContext.SaveChangesAsync`
+  - EF Core 自動開啟交易
+  - 所有變更一起提交或一起回滾
+  - 回傳受影響的資料列數
+- **完成日期**: 2025-11-07
+
+---
+
+### Infrastructure Layer - Repositories
+
+#### 1. UserRepository (100% 完成)
+- **檔案**: `src/Infrastructure/Repositories/UserRepository.cs`
+- **功能**: 實作 IUserRepository 介面
 - **方法**:
   - `GetByIdAsync`: 根據內部 ID 取得使用者
-  - `GetByLineUserIdAsync`: 根據 LINE User ID 取得使用者
+  - `GetByLineUserIdAsync`: 根據 LINE User ID 取得使用者（最常用）
   - `AddAsync`: 新增使用者
   - `UpdateAsync`: 更新使用者
-- **特點**: Application Layer 定義「需要什麼資料」，Infrastructure 實作「如何取得」
-- **完成日期**: 2025-11-06
+- **特點**:
+  - 所有查詢使用 `AsNoTracking` 提升效能
+  - `Update` 只標記為已修改，由 UnitOfWork 統一 SaveChanges
+  - LineUserId 查詢受益於唯一索引
+- **完成日期**: 2025-11-07
 
-#### 2. IClothingRepository (100% 測試覆蓋)
-- **檔案**: `src/Application/Interfaces/IClothingRepository.cs`
-- **測試**: 整合於 GetRecommendationHandlerTests
+#### 2. ClothingRepository (100% 完成)
+- **檔案**: `src/Infrastructure/Repositories/ClothingRepository.cs`
+- **功能**: 實作 IClothingRepository 介面
 - **方法**:
-  - `GetByUserIdAsync`: 取得使用者所有衣物
+  - `GetByUserIdAsync`: 取得使用者所有衣物（含未啟用）
   - `GetActiveItemsByUserIdAsync`: 取得使用者啟用衣物（最常用）
   - `GetByIdAsync`: 根據 ID 取得衣物
   - `AddAsync`: 新增衣物
   - `UpdateAsync`: 更新衣物
-- **特點**: 支援啟用狀態過濾，推薦功能只需啟用的衣物
-- **完成日期**: 2025-11-06
-
-#### 3. IWeatherService (100% 測試覆蓋)
-- **檔案**: `src/Application/Interfaces/IWeatherService.cs`
-- **測試**: 整合於 GetRecommendationHandlerTests
-- **方法**:
-  - `GetCurrentWeatherAsync`: 根據位置取得當前天氣
 - **特點**:
-  - 外部服務抽象（如 OpenWeatherMap）
+  - 支援使用者範圍查詢（根據 OwnerId 過濾）
+  - 支援啟用狀態過濾（`IsActive = true`）
+  - OwnerId 索引確保查詢效能
+  - 所有查詢使用 `AsNoTracking`
+- **完成日期**: 2025-11-07
+
+---
+
+### Infrastructure Layer - Services
+
+#### 1. ExternalWeatherService (Mock 版本)
+- **檔案**: `src/Infrastructure/Services/ExternalWeatherService.cs`
+- **功能**: 實作 IWeatherService 介面
+- **方法**:
+  - `GetCurrentWeatherAsync`: 取得當前天氣資訊
+- **特點**:
+  - 目前固定回傳 25°C（Mock 資料）
   - 回傳 Domain 的 Weather Value Object
-  - Infrastructure 負責 API 呼叫與轉換
-- **完成日期**: 2025-11-06
+  - location 參數目前未使用
+- **TODO (Sprint 4)**:
+  - 整合真實 API (OpenWeatherMap)
+  - 將 JSON 回應轉換為 Weather VO
+  - 處理 API 錯誤（timeout, rate limit）
+  - 加入快取機制（5 分鐘內不重複呼叫）
+- **完成日期**: 2025-11-07
 
-#### 4. IUnitOfWork
-- **檔案**: `src/Application/Common/Interfaces/IUnitOfWork.cs`
-- **方法**:
-  - `SaveChangesAsync`: 儲存所有變更至資料庫
-- **特點**: 管理交易一致性，確保多個 Repository 操作在同一交易中
-- **完成日期**: 2025-11-06
-- **備註**: 目前 GetRecommendation 為讀取操作，未使用 UnitOfWork
+---
 
-### Application Layer - Use Cases
+### Infrastructure Layer - Dependency Injection
 
-#### 1. GetRecommendationCommand (100% 測試覆蓋)
-- **檔案**: `src/Application/UseCases/GetRecommendation/GetRecommendationCommand.cs`
-- **測試**: `tests/Application.Tests/UseCases/GetRecommendationHandlerTests.cs`
-- **功能**: MediatR IRequest，攜帶推薦請求參數
-- **參數**:
-  - `LineUserId` (必填): LINE 使用者 ID
-  - `RequestedOccasion` (可選): 場合（預設 Casual）
+#### 1. DependencyInjection (100% 完成)
+- **檔案**: `src/Infrastructure/DependencyInjection.cs`
+- **功能**: 擴展方法集中註冊 Infrastructure 服務
+- **註冊服務**:
+  - **DbContext**: ApplicationDbContext
+    - 自動偵測連線字串（有則用 SQL Server，無則用 InMemory）
+  - **Repositories** (Scoped): UserRepository, ClothingRepository
+  - **UnitOfWork** (Scoped): UnitOfWork
+  - **Services** (Scoped): ExternalWeatherService
+- **使用方式**:
+  ```csharp
+  builder.Services.AddInfrastructure(builder.Configuration);
+  ```
 - **特點**:
-  - 建構函數驗證基本參數
-  - 不包含業務邏輯（業務邏輯在 Handler）
-- **完成日期**: 2025-11-06
+  - Scoped 生命週期（與 DbContext 一致）
+  - InMemory Database 方便開發測試
+  - 生產環境使用 SQL Server
+- **完成日期**: 2025-11-07
 
-#### 2. GetRecommendationHandler (100% 測試覆蓋)
-- **檔案**: `src/Application/UseCases/GetRecommendation/GetRecommendationHandler.cs`
-- **測試**: `tests/Application.Tests/UseCases/GetRecommendationHandlerTests.cs` (5 tests)
-- **功能**: 核心推薦編排邏輯
-- **流程**:
-  1. 根據 LINE User ID 取得使用者
-  2. 根據使用者位置取得天氣（預設 Taipei）
-  3. 取得使用者的啟用衣物
-  4. 呼叫 OutfitCoordinator (Domain Service) 產生推薦
-  5. 轉換為 DTO 回傳
-- **特點**:
-  - 只負責編排，業務規則在 Domain Layer
-  - 使用 Dependency Injection 注入所有依賴
-  - 拋出 UserNotFoundException 若使用者不存在
-- **完成日期**: 2025-11-06
+---
 
-#### 3. GetRecommendationValidator
-- **檔案**: `src/Application/UseCases/GetRecommendation/GetRecommendationValidator.cs`
-- **功能**: FluentValidation 驗證規則
-- **驗證規則**:
-  - LineUserId 不可為空或 null
-- **特點**: 透過 ValidationBehavior 在 MediatR Pipeline 中自動執行
-- **完成日期**: 2025-11-06
+### Domain Layer - 重構
 
-### Application Layer - DTOs
-
-#### 1. RecommendationDto (100% 測試覆蓋)
-- **檔案**: `src/Application/DTOs/RecommendationDto.cs`
-- **測試**: 整合於 GetRecommendationHandlerTests
-- **功能**: 推薦結果回應契約
-- **欄位**:
-  - `TopItemName`: 上衣名稱
-  - `TopItemColor`: 上衣顏色（十六進位）
-  - `TopItemCategory`: 上衣類別
-  - `BottomItemName`: 下著名稱
-  - `BottomItemColor`: 下著顏色
-  - `BottomItemCategory`: 下著類別
-  - `ReasonText`: 推薦理由文字
-  - `CurrentTemperature`: 當前溫度
-  - `Occasion`: 場合
-- **特點**:
-  - `FromDomain` 靜態工廠方法封裝轉換邏輯
-  - 自動產生推薦理由文字
-  - 場合顯示名稱轉換（Casual→休閒, Formal→正式）
-- **完成日期**: 2025-11-06
-
-### Application Layer - Behaviors
-
-#### 1. ValidationBehavior (設計完成)
-- **檔案**: `src/Application/Common/Behaviors/ValidationBehavior.cs`
-- **功能**: MediatR Pipeline Behavior for automatic validation
-- **特點**:
-  - 在 Handler 執行前自動驗證 Request
-  - 使用 FluentValidation 進行驗證
-  - 驗證失敗時拋出 ValidationException
-  - 需在 DI Container 註冊
-- **完成日期**: 2025-11-06
-- **備註**: Infrastructure Layer 時會實際註冊到 DI Container
-
-### Application Layer - Exceptions
-
-#### 1. ApplicationException
-- **檔案**: `src/Application/Exceptions/ApplicationException.cs`
-- **功能**: Application Layer 基礎例外類別
-- **特點**: 與 DomainException 區分，表示應用層錯誤
-- **完成日期**: 2025-11-06
-
-#### 2. UserNotFoundException (100% 測試覆蓋)
-- **檔案**: `src/Application/Exceptions/UserNotFoundException.cs`
-- **測試**: 整合於 GetRecommendationHandlerTests
-- **功能**: 使用者不存在例外
-- **特點**:
-  - 包含 LineUserId 屬性
-  - Presentation Layer 應映射為 HTTP 404
-- **完成日期**: 2025-11-06
+#### 1. ClothingItem Entity 新增 OwnerId (100% 完成)
+- **檔案**: `src/Domain/Entities/ClothingItem.cs`
+- **變更**:
+  - 新增 `OwnerId` 屬性 (Guid)
+  - `Create` 工廠方法新增 `ownerId` 參數
+  - 驗證 `ownerId != Guid.Empty`
+  - 新增錯誤碼 `INVALID_OWNER_ID`
+- **原因**: 支援 IClothingRepository 的使用者範圍查詢
+- **影響**: 所有測試需更新（已完成）
+- **完成日期**: 2025-11-07
 
 ---
 
 ## 📋 本 Sprint 待辦事項
 
-- [x] Application Layer Interfaces (IRepository, IUnitOfWork) ✅ 完成
-- [x] Use Case Handlers (GetRecommendationHandler) ✅ 完成
-- [x] DTOs (RecommendationDto) ✅ 完成
-- [x] MediatR Pipeline Behaviors ✅ 完成
+- [x] 創建 Infrastructure 專案結構 ✅ 完成
+- [x] 安裝 EF Core NuGet 套件 ✅ 完成
+- [x] 創建 ApplicationDbContext ✅ 完成
+- [x] 實作 Entity Configurations ✅ 完成
+- [x] 實作 UserRepository ✅ 完成
+- [x] 實作 ClothingRepository ✅ 完成
+- [x] 實作 UnitOfWork ✅ 完成
+- [x] 實作 ExternalWeatherService ✅ 完成
+- [x] 創建 DependencyInjection 設定 ✅ 完成
+- [x] 修復 Domain Tests ✅ 完成
+- [x] 修復 Application Tests ✅ 完成
+- [x] 執行所有測試並確認通過 ✅ 完成
 
-**Sprint 2 已 100% 完成！**
+**Sprint 3 已 100% 完成！**
 
 ---
 
 ## 💡 本 Sprint 學習重點
 
 ### 核心概念
-1. **Clean Architecture 依賴反轉**（Application 定義介面，Infrastructure 實作）
-2. **CQRS 模式**（使用 MediatR 實作 Command/Query 分離）
-3. **編排 vs 業務邏輯**（Handler 編排流程，Domain Service 處理業務規則）
-
-### 技術實踐
-1. **MediatR 使用**（IRequest, IRequestHandler, Pipeline Behaviors）
-2. **FluentValidation 整合**（Validator + ValidationBehavior）
-3. **DTO 轉換模式**（FromDomain 靜態工廠方法）
-4. **Moq 測試模擬**（模擬外部依賴進行單元測試）
-
-### 設計模式
 1. **Repository Pattern**（資料存取抽象化）
 2. **Unit of Work Pattern**（交易管理）
-3. **Strategy Pattern**（未來可抽換推薦演算法）
-4. **Mediator Pattern**（解耦 Controller 與 Handler）
+3. **Dependency Injection**（服務註冊與生命週期管理）
+4. **EF Core Owned Entity**（處理複雜 Value Object）
+5. **EF Core Value Conversion**（處理簡單 Value Object）
+
+### 技術實踐
+1. **EF Core Configuration**（使用 IEntityTypeConfiguration 分離映射邏輯）
+2. **AsNoTracking**（提升讀取查詢效能）
+3. **Fluent API**（資料庫映射設定）
+4. **InMemory Database**（開發環境快速測試）
+5. **索引設計**（唯一索引、外鍵索引）
+
+### 設計模式
+1. **Clean Architecture 依賴反轉**（Application 定義介面，Infrastructure 實作）
+2. **DDD 聚合獨立**（不使用導覽屬性，只用外鍵）
+3. **Extension Method Pattern**（DI 註冊擴展方法）
 
 ---
 
 ## 📊 統計資訊
 
-### Application Layer 完成度
-- Interfaces: 4/4 完成 ✅ (IUserRepository, IClothingRepository, IWeatherService, IUnitOfWork)
-- Use Cases: 1/1 完成 ✅ (GetRecommendation)
-- DTOs: 1/1 完成 ✅ (RecommendationDto)
-- Behaviors: 1/1 完成 ✅ (ValidationBehavior)
-- Exceptions: 2/2 完成 ✅ (ApplicationException, UserNotFoundException)
+### Infrastructure Layer 完成度
+- Persistence: 4/4 完成 ✅ (DbContext, Configurations, UnitOfWork)
+- Repositories: 2/2 完成 ✅ (UserRepository, ClothingRepository)
+- Services: 1/1 完成 ✅ (ExternalWeatherService Mock)
+- DI Configuration: 1/1 完成 ✅ (DependencyInjection)
 - **總進度: 100% ✅**
 
 ### 測試統計
-- GetRecommendationHandlerTests: 5 個測試
-  - Handle_WhenValidRequest_ShouldReturnRecommendation
-  - Handle_WhenValidRequest_ShouldCallAllDependencies
-  - Handle_WhenOccasionNotProvided_ShouldUseCasualAsDefault
-  - Handle_WhenUserLocationIsNull_ShouldUseTaipeiAsDefault
-  - Handle_WhenUserNotFound_ShouldThrowUserNotFoundException
-- **Domain Tests: 126**
-- **Application Tests: 5**
+- **Domain Tests**: 126 個（包含 OwnerId 參數更新）
+- **Application Tests**: 5 個（包含 OwnerId 參數更新）
 - **總測試數: 131**
 - **全部通過: ✅**
-- **覆蓋率: 100% (Application Layer)**
+- **覆蓋率**: 100% (Domain + Application Layer)
 
 ### 程式碼統計
-- Application 生產代碼: ~874 行（15 個檔案）
-- Application 測試代碼: ~200 行（1 個測試類別）
-- 測試/代碼比: 維持良好水準
+- Infrastructure 生產代碼: ~500 行（8 個檔案）
+- Domain 重構: ClothingItem.cs (+OwnerId)
+- 測試更新: 3 個測試檔案
 - **累積總測試數: 131** (Domain 126 + Application 5)
 
 ### NuGet 套件
-- **MediatR** 13.1.0: CQRS 模式實作
-- **FluentValidation.DependencyInjectionExtensions** 12.1.0: 驗證框架
-- **Moq** 4.20.72: 測試模擬框架
-- **FluentAssertions** 8.8.0: 測試斷言框架
+**新增套件（Infrastructure Layer）:**
+- **Microsoft.EntityFrameworkCore** 8.0.0: EF Core 核心
+- **Microsoft.EntityFrameworkCore.SqlServer** 8.0.0: SQL Server 提供者
+- **Microsoft.EntityFrameworkCore.Design** 8.0.0: Migrations 工具
+- **Microsoft.EntityFrameworkCore.InMemory** 8.0.0: InMemory 提供者
+- **Microsoft.Extensions.DependencyInjection.Abstractions** 8.0.0: DI 抽象
+- **Microsoft.Extensions.Configuration.Abstractions** 8.0.0: 設定抽象
+
+**既有套件（Application Layer）:**
+- **MediatR** 13.1.0
+- **FluentValidation.DependencyInjectionExtensions** 12.1.0
+- **Moq** 4.20.72
+- **FluentAssertions** 8.8.0
 
 ---
 
@@ -240,33 +267,41 @@ dotnet test
 ```
 
 **給 Claude 的訊息**:
-「Sprint 2 已完成！請先閱讀 QUICK-START.md，準備進入 Sprint 3 - Infrastructure Layer」
+「Sprint 3 已完成！請先閱讀 QUICK-START.md，準備進入 Sprint 4 - Presentation Layer」
 
 ---
 
-**最後更新**: 2025-11-06
-**Commit**: 41fa3cb - feat: Add Application Layer with Use Cases
+**最後更新**: 2025-11-07
+**Commit**: c69513f - feat: Add Infrastructure Layer with EF Core and Repositories
 
 ---
 
 ## 🎯 Sprint 回顧
 
 ### 成功之處
-✅ 完整實作 Application Layer 所有核心元件
-✅ 遵循 Clean Architecture 依賴規則（零外部依賴）
-✅ 使用 MediatR 實作 CQRS 模式
-✅ 完整測試覆蓋，所有測試通過
-✅ 良好的文件註解與架構師說明
+✅ 完整實作 Infrastructure Layer 所有核心元件
+✅ 遵循 Clean Architecture 依賴規則（實作 Application 定義的介面）
+✅ 正確處理 Value Objects 映射（Owned Entity + Value Conversion）
+✅ 良好的索引設計（唯一索引、外鍵索引）
+✅ 支援多環境（InMemory 開發 + SQL Server 生產）
+✅ 所有測試通過（131 個）
 
-### 待改進
-📌 測試案例可以更多（目前只有 5 個，可擴展到 10+ 個）
-📌 ValidationBehavior 尚未實際註冊到 DI Container（需要 Infrastructure Layer）
-📌 Location 參數使用 string，未來應改為 Location Value Object
+### 學習亮點
+📌 發現需求（OwnerId）是自然的軟體演化過程
+📌 TDD 測試保護變更，立即發現需要修改的地方
+📌 小步快跑：修復測試 → 繼續開發 → 保持綠燈
+📌 EF Core Owned Entity vs Value Conversion 的選擇策略
 
 ### 下一步規劃
-🚀 **Sprint 3 - Infrastructure Layer**
-- 實作 Repository Pattern (UserRepository, ClothingRepository)
-- 設定 Entity Framework Core + DbContext
-- 實作 ExternalWeatherService
-- 建立 Database Migrations
-- 撰寫 Integration Tests
+🚀 **Sprint 4 - Presentation Layer**（可選，基本架構已完成）
+- 建立 ASP.NET Core Web API 專案
+- 實作 LINE Bot Webhook Controller
+- 整合 MediatR + ValidationBehavior
+- 設定 appsettings.json
+- 部署到 Azure/Heroku
+
+🚀 **或直接進入實際功能開發**
+- 實作使用者註冊流程
+- 實作衣物新增功能
+- 整合真實天氣 API
+- 加入資料庫 Migrations

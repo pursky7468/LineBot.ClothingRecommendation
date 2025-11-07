@@ -246,4 +246,38 @@
 
 ---
 
-**最後更新**: 2025-11-06
+## 🏗️ Infrastructure Layer 決策
+
+### ADR-035: EF Core Owned Entity 處理複雜 Value Object ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-07
+- **摘要**: TemperatureRange 使用 OwnsOne，映射為多個資料庫欄位
+- **詳細**: `DECISIONS-DETAILED.md#ADR-035`
+
+### ADR-036: EF Core Value Conversion 處理簡單 Value Object ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-07
+- **摘要**: Color 使用 HasConversion，儲存為 HexCode 字串
+- **詳細**: `DECISIONS-DETAILED.md#ADR-036`
+
+### ADR-037: Repository 查詢使用 AsNoTracking ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-07
+- **摘要**: 所有讀取操作使用 AsNoTracking 提升效能
+- **詳細**: `DECISIONS-DETAILED.md#ADR-037`
+
+### ADR-038: 開發環境使用 InMemory Database ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-07
+- **摘要**: 無連線字串時自動切換到 InMemory Database
+- **詳細**: `DECISIONS-DETAILED.md#ADR-038`
+
+### ADR-039: ClothingItem 新增 OwnerId 支援使用者範圍查詢 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-07
+- **摘要**: Domain Entity 新增 OwnerId 屬性，支援 Repository 使用者範圍查詢
+- **詳細**: `DECISIONS-DETAILED.md#ADR-039`
+
+---
+
+**最後更新**: 2025-11-07

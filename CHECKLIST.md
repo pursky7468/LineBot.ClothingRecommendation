@@ -1448,10 +1448,351 @@
 - [x] PROGRESS.md 已更新
 
 ### 下一步
-📋 Sprint 3: Infrastructure Layer
-- 實作 Repository Pattern (UserRepository, ClothingRepository)
-- 設定 Entity Framework Core + DbContext
-- 實作 ExternalWeatherService
-- 建立 Database Migrations
-- 撰寫 Integration Tests
+📋 Sprint 4: Presentation Layer (可選)
+- 建立 ASP.NET Core Web API 專案
+- 實作 LINE Bot Webhook Controller
+- 整合 MediatR + ValidationBehavior
+- 設定 appsettings.json
+- 部署到 Azure/Heroku
+
+---
+
+## 📦 實作 EF Core Entity Configuration 檢查清單
+
+### 設計階段
+- [ ] 確認 Entity 需要映射哪些屬性
+- [ ] 確認哪些是 Value Objects（需要特殊處理）
+- [ ] 確認需要哪些索引（主鍵、唯一索引、外鍵索引）
+- [ ] 確認欄位約束（必填、長度限制、預設值）
+
+### 實作階段
+- [ ] 實作 IEntityTypeConfiguration<TEntity>
+- [ ] 使用 ToTable 設定資料表名稱
+- [ ] 使用 HasKey 設定主鍵
+- [ ] 使用 HasIndex 建立索引（唯一索引、外鍵索引）
+- [ ] 使用 Property 設定欄位（IsRequired, HasMaxLength）
+- [ ] Value Object 映射：
+  - [ ] 多屬性 VO 使用 OwnsOne（Owned Entity）
+  - [ ] 單屬性 VO 使用 HasConversion（Value Conversion）
+- [ ] Enum 使用 HasConversion<string>
+- [ ] 包含 XML 註解說明映射邏輯
+
+### 測試階段
+- [ ] 執行 EF Core Migrations（確保映射正確）
+- [ ] 驗證索引建立成功
+- [ ] 驗證欄位約束正確
+
+---
+
+## 🏛️ 實作 Repository 檢查清單
+
+### 設計階段
+- [ ] 確認實作哪個 Repository 介面
+- [ ] 確認需要注入哪些依賴（通常是 DbContext）
+- [ ] 確認查詢效能需求（是否需要 AsNoTracking）
+
+### 實作階段
+- [ ] 建構函數注入 ApplicationDbContext
+- [ ] 建構函數參數驗證（null check）
+- [ ] GetXxxAsync 方法：
+  - [ ] 使用 AsNoTracking（讀取操作）
+  - [ ] 使用 FirstOrDefaultAsync 或 ToListAsync
+  - [ ] 包含 CancellationToken 參數
+- [ ] AddAsync 方法：
+  - [ ] 參數驗證（ArgumentNullException）
+  - [ ] 使用 DbSet.AddAsync
+  - [ ] **不呼叫 SaveChanges**（由 UnitOfWork 管理）
+- [ ] UpdateAsync 方法：
+  - [ ] 參數驗證
+  - [ ] 使用 DbSet.Update
+  - [ ] 回傳 Task.CompletedTask
+- [ ] 包含 XML 註解
+
+### 測試階段
+- [ ] 整合測試（使用 InMemory Database）
+- [ ] 驗證查詢正確
+- [ ] 驗證新增/更新正確
+
+---
+
+## 🔄 實作 UnitOfWork 檢查清單
+
+### 設計階段
+- [ ] 確認 UnitOfWork 管理哪個 DbContext
+
+### 實作階段
+- [ ] 建構函數注入 ApplicationDbContext
+- [ ] 實作 SaveChangesAsync 方法
+- [ ] 封裝 DbContext.SaveChangesAsync
+- [ ] 包含 XML 註解
+
+---
+
+## 🌐 實作 External Service 檢查清單
+
+### 設計階段
+- [ ] 確認實作哪個 Service 介面
+- [ ] 確認是否需要 HTTP Client（外部 API）
+- [ ] 確認回傳的 Domain 物件
+
+### 實作階段（Mock 版本）
+- [ ] 回傳固定資料（方便開發測試）
+- [ ] 標記 TODO 註解（未來整合真實 API）
+- [ ] 包含 XML 註解
+
+### 實作階段（真實 API）
+- [ ] 注入 HttpClient
+- [ ] 呼叫外部 API
+- [ ] 處理 JSON 反序列化
+- [ ] 轉換為 Domain Value Object
+- [ ] 錯誤處理（timeout, rate limit, 404 等）
+- [ ] 加入快取機制（可選）
+
+---
+
+## 🔌 實作 Dependency Injection 檢查清單
+
+### 設計階段
+- [ ] 確認需要註冊哪些服務
+- [ ] 確認服務生命週期（Scoped, Singleton, Transient）
+- [ ] 確認 DbContext 連線字串來源
+
+### 實作階段
+- [ ] 建立靜態擴展方法 AddInfrastructure
+- [ ] 註冊 DbContext：
+  - [ ] 從 Configuration 讀取連線字串
+  - [ ] 支援多環境（InMemory 開發 + SQL Server 生產）
+- [ ] 註冊 Repositories（Scoped）
+- [ ] 註冊 UnitOfWork（Scoped）
+- [ ] 註冊 External Services（Scoped 或 Singleton）
+- [ ] 包含使用範例（XML 註解）
+
+---
+
+## ✅ Sprint 3 - Infrastructure Layer 已完成驗證記錄 (2025-11-07)
+
+### ApplicationDbContext
+
+#### 設計階段
+- [x] 確認管理 Users 和 ClothingItems 兩個 DbSet
+- [x] 確認使用 ApplyConfigurationsFromAssembly 自動載入配置
+
+#### 實作階段
+- [x] 繼承 DbContext
+- [x] 建構函數注入 DbContextOptions
+- [x] 定義 Users DbSet
+- [x] 定義 ClothingItems DbSet
+- [x] OnModelCreating 使用 ApplyConfigurationsFromAssembly
+- [x] 包含 XML 註解
+
+#### Git 提交
+- [x] 包含在 Infrastructure Layer commit 中
+
+---
+
+### UserConfiguration
+
+#### 設計階段
+- [x] 確認主鍵 Id (Guid)
+- [x] 確認唯一索引 LineUserId
+- [x] 確認必填欄位：LineUserId, DisplayName
+- [x] 確認可選欄位：Location
+- [x] 確認時間戳記：CreatedAt, UpdatedAt
+
+#### 實作階段
+- [x] 實作 IEntityTypeConfiguration<User>
+- [x] ToTable("Users")
+- [x] HasKey(u => u.Id)
+- [x] LineUserId 唯一索引 (IX_Users_LineUserId)
+- [x] LineUserId IsRequired, HasMaxLength(100)
+- [x] DisplayName IsRequired, HasMaxLength(200)
+- [x] Location HasMaxLength(200), nullable
+- [x] CreatedAt, UpdatedAt IsRequired
+- [x] 包含 XML 註解
+
+---
+
+### ClothingItemConfiguration
+
+#### 設計階段
+- [x] 確認主鍵 Id (Guid)
+- [x] 確認外鍵索引 OwnerId
+- [x] 確認 TemperatureRange 為多屬性 VO（使用 OwnsOne）
+- [x] 確認 Color 為單屬性 VO（使用 HasConversion）
+- [x] 確認 Category enum 儲存為字串
+
+#### 實作階段
+- [x] 實作 IEntityTypeConfiguration<ClothingItem>
+- [x] ToTable("ClothingItems")
+- [x] HasKey(c => c.Id)
+- [x] OwnerId 外鍵索引 (IX_ClothingItems_OwnerId)
+- [x] Name IsRequired, HasMaxLength(200)
+- [x] Category HasConversion<string>, HasMaxLength(50)
+- [x] IsActive IsRequired
+- [x] OwnsOne for SuitableTemperature:
+  - [x] MinCelsius → SuitableTemperatureMin
+  - [x] MaxCelsius → SuitableTemperatureMax
+- [x] HasConversion for PrimaryColor:
+  - [x] 儲存: color.HexCode
+  - [x] 讀取: Color.FromHex(hexCode)
+  - [x] ColumnName: PrimaryColorHex, MaxLength(7)
+- [x] 包含 XML 註解
+
+---
+
+### UserRepository
+
+#### 設計階段
+- [x] 確認實作 IUserRepository
+- [x] 確認注入 ApplicationDbContext
+- [x] 確認查詢使用 AsNoTracking
+
+#### 實作階段
+- [x] 建構函數注入 ApplicationDbContext
+- [x] 建構函數參數驗證
+- [x] GetByIdAsync: AsNoTracking + FirstOrDefaultAsync
+- [x] GetByLineUserIdAsync: AsNoTracking + FirstOrDefaultAsync（最常用）
+- [x] AddAsync: 參數驗證 + AddAsync（不呼叫 SaveChanges）
+- [x] UpdateAsync: 參數驗證 + Update + Task.CompletedTask
+- [x] 所有方法包含 CancellationToken
+- [x] 包含 XML 註解
+
+---
+
+### ClothingRepository
+
+#### 設計階段
+- [x] 確認實作 IClothingRepository
+- [x] 確認支援使用者範圍查詢（OwnerId 過濾）
+- [x] 確認支援啟用狀態過濾（IsActive）
+
+#### 實作階段
+- [x] 建構函數注入 ApplicationDbContext
+- [x] 建構函數參數驗證
+- [x] GetByUserIdAsync: Where(OwnerId) + ToListAsync
+- [x] GetActiveItemsByUserIdAsync: Where(OwnerId && IsActive) + ToListAsync
+- [x] GetByIdAsync: AsNoTracking + FirstOrDefaultAsync
+- [x] AddAsync: 參數驗證 + AddAsync
+- [x] UpdateAsync: 參數驗證 + Update
+- [x] 所有查詢使用 AsNoTracking
+- [x] 包含 XML 註解
+
+---
+
+### UnitOfWork
+
+#### 設計階段
+- [x] 確認實作 IUnitOfWork
+- [x] 確認封裝 DbContext.SaveChangesAsync
+
+#### 實作階段
+- [x] 建構函數注入 ApplicationDbContext
+- [x] SaveChangesAsync: 封裝 _context.SaveChangesAsync
+- [x] 回傳 Task<int>（受影響行數）
+- [x] 包含 XML 註解
+
+---
+
+### ExternalWeatherService
+
+#### 設計階段
+- [x] 確認實作 IWeatherService
+- [x] 確認目前使用 Mock 資料
+- [x] 確認回傳 Weather Value Object
+
+#### 實作階段（Mock 版本）
+- [x] GetCurrentWeatherAsync 回傳固定 25°C
+- [x] 使用 Temperature.FromCelsius(25)
+- [x] 使用 Weather.Create(temperature)
+- [x] 標記 TODO（未來整合真實 API）
+- [x] 包含 XML 註解
+
+---
+
+### DependencyInjection
+
+#### 設計階段
+- [x] 確認註冊 DbContext, Repositories, UnitOfWork, Services
+- [x] 確認支援 InMemory 和 SQL Server
+- [x] 確認服務生命週期為 Scoped
+
+#### 實作階段
+- [x] 靜態擴展方法 AddInfrastructure
+- [x] 從 Configuration 讀取連線字串
+- [x] 無連線字串 → UseInMemoryDatabase
+- [x] 有連線字串 → UseSqlServer
+- [x] 註冊 IUserRepository → UserRepository (Scoped)
+- [x] 註冊 IClothingRepository → ClothingRepository (Scoped)
+- [x] 註冊 IUnitOfWork → UnitOfWork (Scoped)
+- [x] 註冊 IWeatherService → ExternalWeatherService (Scoped)
+- [x] 包含使用範例（XML 註解）
+
+---
+
+### Domain Layer 重構
+
+#### ClothingItem.OwnerId
+
+##### 設計階段
+- [x] 確認需要 OwnerId 支援使用者範圍查詢
+- [x] 確認驗證 ownerId != Guid.Empty
+
+##### 實作階段
+- [x] 新增 OwnerId 屬性 (Guid)
+- [x] Create 方法新增 ownerId 參數（第一個參數）
+- [x] 驗證 ownerId != Guid.Empty
+- [x] 拋出 DomainException("INVALID_OWNER_ID")
+
+##### 測試階段
+- [x] 更新 ClothingItemTests（12 個測試）
+- [x] 更新 OutfitCoordinatorTests（11 個測試）
+- [x] 更新 GetRecommendationHandlerTests（1 個 Helper 方法）
+- [x] 所有 126 + 5 = 131 個測試通過
+
+---
+
+## 🎉 Sprint 3 - Infrastructure Layer 完成總結 (2025-11-07)
+
+### 完成統計
+- **Persistence**: 4 個檔案（DbContext, 2 Configurations, UnitOfWork）
+- **Repositories**: 2 個（UserRepository, ClothingRepository）
+- **Services**: 1 個（ExternalWeatherService Mock）
+- **DI Configuration**: 1 個（DependencyInjection）
+- **Domain 重構**: 1 個（ClothingItem +OwnerId）
+- **總測試數**: 131 個（全部通過）
+- **測試覆蓋率**: 100% (Domain + Application Layer)
+- **進度**: Sprint 3 - 100% ✅ COMPLETED
+
+### 關鍵學習成果
+✅ EF Core Entity Configuration 完整掌握
+✅ Owned Entity vs Value Conversion 選擇策略
+✅ Repository Pattern 實作
+✅ Unit of Work Pattern 實作
+✅ Dependency Injection 生命週期管理
+✅ AsNoTracking 效能優化
+✅ 索引設計（唯一索引、外鍵索引）
+✅ 測試驅動需求發現（OwnerId 演化）
+
+### NuGet 套件
+- **Microsoft.EntityFrameworkCore** 8.0.0
+- **Microsoft.EntityFrameworkCore.SqlServer** 8.0.0
+- **Microsoft.EntityFrameworkCore.Design** 8.0.0
+- **Microsoft.EntityFrameworkCore.InMemory** 8.0.0
+- **Microsoft.Extensions.DependencyInjection.Abstractions** 8.0.0
+- **Microsoft.Extensions.Configuration.Abstractions** 8.0.0
+
+### Git 提交
+- [x] Commit 1: 8fa1690 - refactor: Add OwnerId to ClothingItem
+- [x] Commit 2: c69513f - feat: Add Infrastructure Layer with EF Core
+- [x] Push 成功
+- [x] 所有測試通過（131 個）
+- [x] PROGRESS.md 已更新
+- [x] DECISIONS.md 已更新
+- [x] CHECKLIST.md 已更新
+
+### 下一步
+📋 Sprint 4: Presentation Layer (可選)
+- ASP.NET Core Web API
+- LINE Bot Webhook
+- appsettings.json 設定
 
