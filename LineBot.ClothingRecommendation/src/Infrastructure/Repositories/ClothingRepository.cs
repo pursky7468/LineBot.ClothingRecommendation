@@ -32,6 +32,9 @@ public class ClothingRepository : IClothingRepository
     /// </summary>
     public async Task<IEnumerable<ClothingItem>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
     {
+        if (userId == Guid.Empty)
+            throw new ArgumentException("User ID cannot be empty", nameof(userId));
+
         return await _context.ClothingItems
             .AsNoTracking()
             .Where(c => c.OwnerId == userId)
@@ -49,6 +52,9 @@ public class ClothingRepository : IClothingRepository
     /// </remarks>
     public async Task<IEnumerable<ClothingItem>> GetActiveItemsByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
     {
+        if (userId == Guid.Empty)
+            throw new ArgumentException("User ID cannot be empty", nameof(userId));
+
         return await _context.ClothingItems
             .AsNoTracking()
             .Where(c => c.OwnerId == userId && c.IsActive)
@@ -60,6 +66,9 @@ public class ClothingRepository : IClothingRepository
     /// </summary>
     public async Task<ClothingItem?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
+        if (id == Guid.Empty)
+            throw new ArgumentException("Clothing item ID cannot be empty", nameof(id));
+
         return await _context.ClothingItems
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);

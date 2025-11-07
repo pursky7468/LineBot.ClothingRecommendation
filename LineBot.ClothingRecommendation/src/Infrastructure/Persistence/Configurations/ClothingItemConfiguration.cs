@@ -28,11 +28,13 @@ public class ClothingItemConfiguration : IEntityTypeConfiguration<ClothingItem>
         builder.Property(c => c.OwnerId)
             .IsRequired();
 
-        builder.HasIndex(c => c.OwnerId)
-            .HasDatabaseName("IX_ClothingItems_OwnerId");
+        // 複合索引：OwnerId + IsActive（優化 GetActiveItemsByUserIdAsync 查詢）
+        builder.HasIndex(c => new { c.OwnerId, c.IsActive })
+            .HasDatabaseName("IX_ClothingItems_OwnerId_IsActive");
 
         // 架構師備註：未使用導覽屬性，只設定外鍵索引
         // 這符合 DDD 聚合獨立原則，避免跨聚合查詢
+        // 複合索引提升 GetActiveItemsByUserIdAsync 查詢效能
 
         // Name
         builder.Property(c => c.Name)

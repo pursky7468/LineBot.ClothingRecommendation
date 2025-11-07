@@ -17,8 +17,8 @@ public class OutfitTests
     public void Create_ValidInputs_ShouldCreateOutfitWithCorrectProperties()
     {
         // Arrange
-        var top = ClothingItem.Create("T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
-        var bottom = ClothingItem.Create("牛仔褲", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
+        var top = ClothingItem.Create(Guid.NewGuid(), "T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
+        var bottom = ClothingItem.Create(Guid.NewGuid(), "牛仔褲", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
         var weather = Weather.Create(Temperature.FromCelsius(25));
         var occasion = Occasion.Casual;
 
@@ -38,8 +38,8 @@ public class OutfitTests
     public void Create_FormalOccasion_ShouldCreateOutfit()
     {
         // Arrange
-        var top = ClothingItem.Create("襯衫", ClothingCategory.Top, TemperatureRange.FromRange(15, 25), Color.White);
-        var bottom = ClothingItem.Create("西裝褲", ClothingCategory.Bottom, TemperatureRange.FromRange(15, 25), Color.Black);
+        var top = ClothingItem.Create(Guid.NewGuid(), "襯衫", ClothingCategory.Top, TemperatureRange.FromRange(15, 25), Color.White);
+        var bottom = ClothingItem.Create(Guid.NewGuid(), "西裝褲", ClothingCategory.Bottom, TemperatureRange.FromRange(15, 25), Color.Black);
         var weather = Weather.Create(Temperature.FromCelsius(20));
         var occasion = Occasion.Formal;
 
@@ -59,7 +59,7 @@ public class OutfitTests
     {
         // Arrange
         ClothingItem nullTop = null;
-        var bottom = ClothingItem.Create("褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
+        var bottom = ClothingItem.Create(Guid.NewGuid(), "褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
         var weather = Weather.Create(Temperature.FromCelsius(25));
         var occasion = Occasion.Casual;
 
@@ -75,7 +75,7 @@ public class OutfitTests
     public void Create_NullBottom_ShouldThrowDomainException()
     {
         // Arrange
-        var top = ClothingItem.Create("T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
+        var top = ClothingItem.Create(Guid.NewGuid(), "T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
         ClothingItem nullBottom = null;
         var weather = Weather.Create(Temperature.FromCelsius(25));
         var occasion = Occasion.Casual;
@@ -92,8 +92,8 @@ public class OutfitTests
     public void Create_NullWeather_ShouldThrowDomainException()
     {
         // Arrange
-        var top = ClothingItem.Create("T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
-        var bottom = ClothingItem.Create("褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
+        var top = ClothingItem.Create(Guid.NewGuid(), "T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
+        var bottom = ClothingItem.Create(Guid.NewGuid(), "褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
         Weather nullWeather = null;
         var occasion = Occasion.Casual;
 
@@ -113,8 +113,8 @@ public class OutfitTests
     public void Create_TopIsNotTopCategory_ShouldThrowDomainException()
     {
         // Arrange
-        var invalidTop = ClothingItem.Create("褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
-        var bottom = ClothingItem.Create("褲子2", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Black);
+        var invalidTop = ClothingItem.Create(Guid.NewGuid(), "褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
+        var bottom = ClothingItem.Create(Guid.NewGuid(), "褲子2", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Black);
         var weather = Weather.Create(Temperature.FromCelsius(25));
         var occasion = Occasion.Casual;
 
@@ -130,8 +130,8 @@ public class OutfitTests
     public void Create_BottomIsNotBottomCategory_ShouldThrowDomainException()
     {
         // Arrange
-        var top = ClothingItem.Create("T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
-        var invalidBottom = ClothingItem.Create("T恤2", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.Black);
+        var top = ClothingItem.Create(Guid.NewGuid(), "T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
+        var invalidBottom = ClothingItem.Create(Guid.NewGuid(), "T恤2", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.Black);
         var weather = Weather.Create(Temperature.FromCelsius(25));
         var occasion = Occasion.Casual;
 
@@ -147,8 +147,8 @@ public class OutfitTests
     public void Create_TopIsOuterwear_ShouldThrowDomainException()
     {
         // Arrange
-        var outerwear = ClothingItem.Create("夾克", ClothingCategory.Outerwear, TemperatureRange.FromRange(10, 20), Color.Black);
-        var bottom = ClothingItem.Create("褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
+        var outerwear = ClothingItem.Create(Guid.NewGuid(), "夾克", ClothingCategory.Outerwear, TemperatureRange.FromRange(10, 20), Color.Black);
+        var bottom = ClothingItem.Create(Guid.NewGuid(), "褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
         var weather = Weather.Create(Temperature.FromCelsius(15));
         var occasion = Occasion.Casual;
 
@@ -164,8 +164,8 @@ public class OutfitTests
     public void Create_BottomIsOuterwear_ShouldThrowDomainException()
     {
         // Arrange
-        var top = ClothingItem.Create("T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
-        var outerwear = ClothingItem.Create("大衣", ClothingCategory.Outerwear, TemperatureRange.FromRange(5, 15), Color.Black);
+        var top = ClothingItem.Create(Guid.NewGuid(), "T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
+        var outerwear = ClothingItem.Create(Guid.NewGuid(), "大衣", ClothingCategory.Outerwear, TemperatureRange.FromRange(5, 15), Color.Black);
         var weather = Weather.Create(Temperature.FromCelsius(10));
         var occasion = Occasion.Casual;
 
@@ -185,8 +185,8 @@ public class OutfitTests
     public void Create_MultipleOutfits_ShouldHaveUniqueIds()
     {
         // Arrange
-        var top = ClothingItem.Create("T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
-        var bottom = ClothingItem.Create("褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
+        var top = ClothingItem.Create(Guid.NewGuid(), "T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
+        var bottom = ClothingItem.Create(Guid.NewGuid(), "褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
         var weather = Weather.Create(Temperature.FromCelsius(25));
         var occasion = Occasion.Casual;
 
@@ -203,8 +203,8 @@ public class OutfitTests
     public void Create_SameComponentsDifferentOutfits_ShouldBeDistinctEntities()
     {
         // Arrange
-        var top = ClothingItem.Create("T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
-        var bottom = ClothingItem.Create("褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
+        var top = ClothingItem.Create(Guid.NewGuid(), "T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
+        var bottom = ClothingItem.Create(Guid.NewGuid(), "褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
         var weather = Weather.Create(Temperature.FromCelsius(25));
 
         // Act

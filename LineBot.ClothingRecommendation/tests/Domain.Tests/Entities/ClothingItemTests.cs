@@ -39,6 +39,24 @@ public class ClothingItemTests
     #endregion
     #region 建立測試 - 業務規則驗證
 
+    [Fact]
+    public void Create_EmptyOwnerId_ShouldThrowDomainException()
+    {
+        // Arrange
+        var emptyOwnerId = Guid.Empty;
+        var name = "T恤";
+        var category = ClothingCategory.Top;
+        var tempRange = TemperatureRange.FromRange(20, 35);
+        var color = Color.White;
+
+        // Act
+        Action act = () => ClothingItem.Create(emptyOwnerId, name, category, tempRange, color);
+
+        // Assert
+        act.Should().Throw<DomainException>()
+            .Which.ErrorCode.Should().Be("INVALID_OWNER_ID");
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]

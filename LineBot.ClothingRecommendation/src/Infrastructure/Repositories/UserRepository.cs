@@ -30,6 +30,9 @@ public class UserRepository : IUserRepository
     /// </summary>
     public async Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
+        if (id == Guid.Empty)
+            throw new ArgumentException("User ID cannot be empty", nameof(id));
+
         return await _context.Users
             .AsNoTracking()  // 唯讀查詢，不追蹤變更
             .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
@@ -45,6 +48,9 @@ public class UserRepository : IUserRepository
     /// </remarks>
     public async Task<User?> GetByLineUserIdAsync(string lineUserId, CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(lineUserId))
+            throw new ArgumentException("LINE User ID cannot be empty", nameof(lineUserId));
+
         return await _context.Users
             .AsNoTracking()
             .FirstOrDefaultAsync(u => u.LineUserId == lineUserId, cancellationToken);

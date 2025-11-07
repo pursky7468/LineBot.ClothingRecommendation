@@ -34,6 +34,9 @@ public class ExternalWeatherService : IWeatherService
     /// </remarks>
     public Task<Weather> GetCurrentWeatherAsync(string location, CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(location))
+            throw new ArgumentException("Location cannot be empty", nameof(location));
+
         // TODO: 整合真實 API
         // 目前回傳固定溫度
         var temperature = Temperature.FromCelsius(25);
