@@ -23,7 +23,8 @@ public class ClothingItemTests
         var color = Color.White;
 
         // Act
-        var item = ClothingItem.Create(name, category, tempRange, color);
+        var ownerId = Guid.NewGuid();
+        var item = ClothingItem.Create(ownerId, name, category, tempRange, color);
 
         // Assert
         item.Should().NotBeNull();
@@ -50,7 +51,8 @@ public class ClothingItemTests
         var color = Color.White;
 
         // Act
-        Action act = () => ClothingItem.Create(invalidName, category, tempRange, color);
+        var ownerId = Guid.NewGuid();
+        Action act = () => ClothingItem.Create(ownerId, invalidName, category, tempRange, color);
 
         // Assert
         act.Should().Throw<DomainException>()
@@ -67,7 +69,8 @@ public class ClothingItemTests
         var color = Color.White;
 
         // Act
-        Action act = () => ClothingItem.Create(name, category, nullRange, color);
+        var ownerId = Guid.NewGuid();
+        Action act = () => ClothingItem.Create(ownerId, name, category, nullRange, color);
 
         // Assert
         act.Should().Throw<DomainException>()
@@ -84,7 +87,8 @@ public class ClothingItemTests
         Color nullColor = null;
 
         // Act
-        Action act = () => ClothingItem.Create(name, category, tempRange, nullColor);
+        var ownerId = Guid.NewGuid();
+        Action act = () => ClothingItem.Create(ownerId, name, category, tempRange, nullColor);
 
         // Assert
         act.Should().Throw<DomainException>()
@@ -99,7 +103,8 @@ public class ClothingItemTests
     {
         // Arrange
         var tempRange = TemperatureRange.FromRange(20, 35);
-        var shirt = ClothingItem.Create("夏季T恤", ClothingCategory.Top, tempRange, Color.White);
+        var ownerId = Guid.NewGuid();
+        var shirt = ClothingItem.Create(ownerId, "夏季T恤", ClothingCategory.Top, tempRange, Color.White);
         var currentTemp = Temperature.FromCelsius(25);  // 在範圍內
 
         // Act
@@ -114,7 +119,8 @@ public class ClothingItemTests
     {
         // Arrange
         var tempRange = TemperatureRange.FromRange(20, 35);
-        var shirt = ClothingItem.Create("夏季T恤", ClothingCategory.Top, tempRange, Color.White);
+        var ownerId = Guid.NewGuid();
+        var shirt = ClothingItem.Create(ownerId, "夏季T恤", ClothingCategory.Top, tempRange, Color.White);
         var coldTemp = Temperature.FromCelsius(10);  // 太冷
 
         // Act
@@ -129,7 +135,8 @@ public class ClothingItemTests
     {
         // Arrange
         var tempRange = TemperatureRange.FromRange(20, 35);
-        var shirt = ClothingItem.Create("夏季T恤", ClothingCategory.Top, tempRange, Color.White);
+        var ownerId = Guid.NewGuid();
+        var shirt = ClothingItem.Create(ownerId, "夏季T恤", ClothingCategory.Top, tempRange, Color.White);
         var hotTemp = Temperature.FromCelsius(40);  // 太熱
 
         // Act
@@ -144,7 +151,8 @@ public class ClothingItemTests
     {
         // Arrange
         var tempRange = TemperatureRange.FromRange(20, 35);
-        var shirt = ClothingItem.Create("夏季T恤", ClothingCategory.Top, tempRange, Color.White);
+        var ownerId = Guid.NewGuid();
+        var shirt = ClothingItem.Create(ownerId, "夏季T恤", ClothingCategory.Top, tempRange, Color.White);
         shirt.Deactivate();  // 停用
         var currentTemp = Temperature.FromCelsius(25);  // 溫度合適
 
@@ -159,7 +167,8 @@ public class ClothingItemTests
     {
         // Arrange
         var tempRange = TemperatureRange.FromRange(20, 35);
-        var shirt = ClothingItem.Create("T恤", ClothingCategory.Top, tempRange, Color.White);
+        var ownerId = Guid.NewGuid();
+        var shirt = ClothingItem.Create(ownerId, "T恤", ClothingCategory.Top, tempRange, Color.White);
         var boundaryTemp = Temperature.FromCelsius(20);  // 剛好等於最小值
 
         // Act
@@ -173,7 +182,8 @@ public class ClothingItemTests
     {
         // Arrange
         var tempRange = TemperatureRange.FromRange(20, 35);
-        var shirt = ClothingItem.Create("T恤", ClothingCategory.Top, tempRange, Color.White);
+        var ownerId = Guid.NewGuid();
+        var shirt = ClothingItem.Create(ownerId, "T恤", ClothingCategory.Top, tempRange, Color.White);
         var boundaryTemp = Temperature.FromCelsius(35);  // 剛好等於最大值
 
         // Act
@@ -187,7 +197,8 @@ public class ClothingItemTests
     {
         // Arrange
         var tempRange = TemperatureRange.FromRange(20, 35);
-        var shirt = ClothingItem.Create("T恤", ClothingCategory.Top, tempRange, Color.White);
+        var ownerId = Guid.NewGuid();
+        var shirt = ClothingItem.Create(ownerId, "T恤", ClothingCategory.Top, tempRange, Color.White);
         Temperature nullTemp = null;
 
         // Act
@@ -205,7 +216,8 @@ public class ClothingItemTests
     {
         // Arrange
         var tempRange = TemperatureRange.FromRange(20, 35);
-        var shirt = ClothingItem.Create("夏季T恤", ClothingCategory.Top, tempRange, Color.White);
+        var ownerId = Guid.NewGuid();
+        var shirt = ClothingItem.Create(ownerId, "夏季T恤", ClothingCategory.Top, tempRange, Color.White);
 
         // Act
         shirt.Deactivate();
@@ -219,7 +231,8 @@ public class ClothingItemTests
     {
         // Arrange
         var tempRange = TemperatureRange.FromRange(20, 35);
-        var shirt = ClothingItem.Create("夏季T恤", ClothingCategory.Top, tempRange, Color.White);
+        var ownerId = Guid.NewGuid();
+        var shirt = ClothingItem.Create(ownerId, "夏季T恤", ClothingCategory.Top, tempRange, Color.White);
 
         // Act
         shirt.Deactivate();

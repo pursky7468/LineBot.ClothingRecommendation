@@ -13,6 +13,9 @@ public class ClothingItem
     // 識別性（Entity 核心特徵）
     public Guid Id { get; private set; }
 
+    // 所有權關聯
+    public Guid OwnerId { get; private set; }
+
     // 基本屬性
     public string Name { get; private set; }
     public ClothingCategory Category { get; private set; }
@@ -29,12 +32,20 @@ public class ClothingItem
 
     // 工廠方法（唯一的建立入口）
     public static ClothingItem Create(
+        Guid ownerId,
         string name,
         ClothingCategory category,
         TemperatureRange suitableTemperature,
         Color primaryColor)
     {
         // 業務規則驗證
+        if (ownerId == Guid.Empty)
+        {
+            throw new DomainException(
+                "擁有者 ID 不可為空",
+                "INVALID_OWNER_ID");
+        }
+
         if (string.IsNullOrWhiteSpace(name))
         {
             throw new DomainException(
@@ -59,6 +70,7 @@ public class ClothingItem
         return new ClothingItem
         {
             Id = Guid.NewGuid(),  // ← 產生唯一 ID
+            OwnerId = ownerId,
             Name = name,
             Category = category,
             SuitableTemperature = suitableTemperature,

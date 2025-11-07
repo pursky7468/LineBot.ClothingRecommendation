@@ -28,13 +28,16 @@ public class OutfitCoordinatorTests
         var weather = Weather.Create(Temperature.FromCelsius(25));
         var occasion = Occasion.Casual;
 
+        var ownerId = Guid.NewGuid();
         var top = ClothingItem.Create(
+            ownerId,
             "夏季T恤",
             ClothingCategory.Top,
             TemperatureRange.FromRange(20, 30),
             Color.White);
 
         var bottom = ClothingItem.Create(
+            ownerId,
             "牛仔褲",
             ClothingCategory.Bottom,
             TemperatureRange.FromRange(20, 30),
@@ -61,10 +64,10 @@ public class OutfitCoordinatorTests
         var weather = Weather.Create(Temperature.FromCelsius(25));
         var occasion = Occasion.Casual;
 
-        var top1 = ClothingItem.Create("T恤1", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
-        var top2 = ClothingItem.Create("T恤2", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.Black);
-        var bottom1 = ClothingItem.Create("褲子1", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
-        var bottom2 = ClothingItem.Create("褲子2", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Black);
+        var top1 = ClothingItem.Create(Guid.NewGuid(), "T恤1", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
+        var top2 = ClothingItem.Create(Guid.NewGuid(), "T恤2", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.Black);
+        var bottom1 = ClothingItem.Create(Guid.NewGuid(), "褲子1", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
+        var bottom2 = ClothingItem.Create(Guid.NewGuid(), "褲子2", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Black);
 
         var items = new[] { top1, top2, bottom1, bottom2 };
 
@@ -91,8 +94,8 @@ public class OutfitCoordinatorTests
         var occasion = Occasion.Casual;
 
         // 只有夏天衣物
-        var summerTop = ClothingItem.Create("短袖", ClothingCategory.Top, TemperatureRange.FromRange(25, 35), Color.White);
-        var summerBottom = ClothingItem.Create("短褲", ClothingCategory.Bottom, TemperatureRange.FromRange(25, 35), Color.Blue);
+        var summerTop = ClothingItem.Create(Guid.NewGuid(), "短袖", ClothingCategory.Top, TemperatureRange.FromRange(25, 35), Color.White);
+        var summerBottom = ClothingItem.Create(Guid.NewGuid(), "短褲", ClothingCategory.Bottom, TemperatureRange.FromRange(25, 35), Color.Blue);
 
         var items = new[] { summerTop, summerBottom };
 
@@ -111,7 +114,7 @@ public class OutfitCoordinatorTests
         var weather = Weather.Create(Temperature.FromCelsius(25));
         var occasion = Occasion.Casual;
 
-        var top = ClothingItem.Create("T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
+        var top = ClothingItem.Create(Guid.NewGuid(), "T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
 
         var items = new[] { top };  // 只有上衣
 
@@ -130,7 +133,7 @@ public class OutfitCoordinatorTests
         var weather = Weather.Create(Temperature.FromCelsius(25));
         var occasion = Occasion.Casual;
 
-        var bottom = ClothingItem.Create("褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
+        var bottom = ClothingItem.Create(Guid.NewGuid(), "褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
 
         var items = new[] { bottom };  // 只有下著
 
@@ -166,11 +169,11 @@ public class OutfitCoordinatorTests
         var weather = Weather.Create(Temperature.FromCelsius(25));
         var occasion = Occasion.Casual;
 
-        var inactiveTop = ClothingItem.Create("舊T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
+        var inactiveTop = ClothingItem.Create(Guid.NewGuid(), "舊T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
         inactiveTop.Deactivate();  // 停用
 
-        var activeTop = ClothingItem.Create("新T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.Black);
-        var bottom = ClothingItem.Create("褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
+        var activeTop = ClothingItem.Create(Guid.NewGuid(), "新T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.Black);
+        var bottom = ClothingItem.Create(Guid.NewGuid(), "褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
 
         var items = new[] { inactiveTop, activeTop, bottom };
 
@@ -189,8 +192,8 @@ public class OutfitCoordinatorTests
         var weather = Weather.Create(Temperature.FromCelsius(25));
         var occasion = Occasion.Casual;
 
-        var top = ClothingItem.Create("T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
-        var bottom = ClothingItem.Create("褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
+        var top = ClothingItem.Create(Guid.NewGuid(), "T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
+        var bottom = ClothingItem.Create(Guid.NewGuid(), "褲子", ClothingCategory.Bottom, TemperatureRange.FromRange(20, 30), Color.Blue);
 
         top.Deactivate();
         bottom.Deactivate();
@@ -212,7 +215,7 @@ public class OutfitCoordinatorTests
         var weather = Weather.Create(Temperature.FromCelsius(15));
         var occasion = Occasion.Casual;
 
-        var jacket = ClothingItem.Create("夾克", ClothingCategory.Outerwear, TemperatureRange.FromRange(10, 20), Color.Black);
+        var jacket = ClothingItem.Create(Guid.NewGuid(), "夾克", ClothingCategory.Outerwear, TemperatureRange.FromRange(10, 20), Color.Black);
 
         var items = new[] { jacket };  // 只有外套
 
@@ -247,7 +250,7 @@ public class OutfitCoordinatorTests
     public void CreateOutfit_WithNullWeather_ShouldThrowArgumentNullException()
     {
         // Arrange
-        var top = ClothingItem.Create("T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
+        var top = ClothingItem.Create(Guid.NewGuid(), "T恤", ClothingCategory.Top, TemperatureRange.FromRange(20, 30), Color.White);
         var items = new[] { top };
         var occasion = Occasion.Casual;
 
