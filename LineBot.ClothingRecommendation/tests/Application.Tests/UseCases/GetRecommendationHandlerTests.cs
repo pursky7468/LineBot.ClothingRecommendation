@@ -188,17 +188,20 @@ public class GetRecommendationHandlerTests
 
     private static List<ClothingItem> CreateSummerWardrobe()
     {
+        var ownerId = Guid.NewGuid();
         var tempRange = TemperatureRange.FromRange(25, 35);
 
         return new List<ClothingItem>
         {
             ClothingItem.Create(
+                ownerId,
                 "短袖T恤",
                 ClothingCategory.Top,
                 tempRange,
                 Color.White
             ),
             ClothingItem.Create(
+                ownerId,
                 "短褲",
                 ClothingCategory.Bottom,
                 tempRange,
