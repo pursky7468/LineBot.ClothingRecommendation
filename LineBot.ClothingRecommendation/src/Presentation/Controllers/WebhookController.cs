@@ -1,4 +1,6 @@
+using Application.UseCases.AddClothingItem;
 using Application.UseCases.GetRecommendation;
+using Application.UseCases.RegisterUser;
 using Domain.Enums;
 using isRock.LineBot;
 using MediatR;
@@ -68,10 +70,29 @@ public class WebhookController : ControllerBase
                 // 4. 根據訊息內容決定回覆
                 string replyMessage;
 
-                // MVP: 簡單關鍵字匹配
-                if (messageText.Contains("推薦") || messageText.Contains("穿搭") || messageText.Contains("今天穿什麼"))
+                // 關鍵字匹配處理
+                if (messageText.Contains("註冊") || messageText.Contains("開始") || messageText.ToLower().Contains("hello"))
                 {
-                    // 呼叫 Application Layer 取得推薦
+                    // 使用者註冊
+                    var registerCommand = new RegisterUserCommand(userId, "LINE使用者", "Taipei");
+                    var result = await _mediator.Send(registerCommand);
+
+                    if (result.IsNewUser)
+                    {
+                        replyMessage = $"👋 歡迎使用穿搭推薦助手！\n\n" +
+                                       $"您已成功註冊\n" +
+                                       $"請使用以下指令：\n" +
+                                       $"• 輸入「推薦」取得穿搭建議\n" +
+                                       $"• 輸入「新增衣物」管理衣櫃";
+                    }
+                    else
+                    {
+                        replyMessage = "歡迎回來！您已經註冊過了 😊";
+                    }
+                }
+                else if (messageText.Contains("推薦") || messageText.Contains("穿搭") || messageText.Contains("今天穿什麼"))
+                {
+                    // 取得穿搭推薦
                     var command = new GetRecommendationCommand(userId, Occasion.Casual);
                     var recommendation = await _mediator.Send(command);
 
@@ -81,11 +102,30 @@ public class WebhookController : ControllerBase
                                    $"🌡️ 目前溫度：{recommendation.CurrentTemperature}°C\n" +
                                    $"📍 場合：{recommendation.Occasion}";
                 }
+                else if (messageText.Contains("新增衣物"))
+                {
+                    // 新增衣物（示範用）
+                    var addClothingCommand = new AddClothingItemCommand(
+                        userId,
+                        "白色T恤",
+                        ClothingCategory.Top,
+                        20,
+                        35,
+                        "#FFFFFF");
+                    var result = await _mediator.Send(addClothingCommand);
+
+                    replyMessage = $"✅ 衣物已新增：{result.Name}\n" +
+                                   $"類別：{result.Category}\n" +
+                                   $"適合溫度：{result.MinTemperature}°C - {result.MaxTemperature}°C";
+                }
                 else
                 {
                     // 預設回覆
                     replyMessage = "您好！我是穿搭推薦助手 👔\n\n" +
-                                   "請說「推薦」或「今天穿什麼」來取得穿搭建議！";
+                                   "請使用以下指令：\n" +
+                                   "• 輸入「註冊」開始使用\n" +
+                                   "• 輸入「推薦」取得穿搭建議\n" +
+                                   "• 輸入「新增衣物」管理衣櫃";
                 }
 
                 // 5. 回覆訊息給使用者

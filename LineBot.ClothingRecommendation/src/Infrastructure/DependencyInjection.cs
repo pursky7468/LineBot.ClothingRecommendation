@@ -1,3 +1,4 @@
+using System;
 using Application.Common.Interfaces;
 using Application.Interfaces;
 using Infrastructure.Persistence;
@@ -60,13 +61,20 @@ public static class DependencyInjection
         // 3. 註冊 Unit of Work（Scoped: 與 DbContext 生命週期一致）
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-        // 4. 註冊 External Services（Singleton: 無狀態服務，減少實例建立）
-        services.AddSingleton<IWeatherService, ExternalWeatherService>();
+        // 4. 註冊 HttpClient for WeatherService
+        services.AddHttpClient<IWeatherService, ExternalWeatherService>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(10);
+            client.DefaultRequestHeaders.Add("Accept", "application/json");
+        });
 
         // 架構師備註：
+        // - AddHttpClient: 註冊 HttpClient 並使用 HttpClientFactory 管理
+        //   優點：
+        //   1. 自動管理 HttpClient 生命週期，避免 Socket 耗盡
+        //   2. 支援 Polly 整合（Retry, Circuit Breaker）
+        //   3. 支援 Named/Typed Client 模式
         // - Scoped: 每個 HTTP 請求一個實例，適合有狀態的服務（如 DbContext）
-        // - Singleton: 整個應用程式一個實例，適合無狀態的服務（如 WeatherService）
-        //   ↑ 未來整合真實 API 時，Singleton 可共享 HttpClient，避免 Socket 耗盡
         // - Transient: 每次注入都建立新實例，適合輕量無狀態的服務
 
         return services;
