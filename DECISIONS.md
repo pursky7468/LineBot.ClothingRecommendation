@@ -280,4 +280,38 @@
 
 ---
 
-**最後更新**: 2025-11-07
+## 🎨 Presentation Layer 決策
+
+### ADR-040: 使用 LineBotSDK 而非官方 SDK ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-08
+- **摘要**: 選擇 isRock.LineBot (LineBotSDK 2.18.40) 支援完整功能且更新活躍
+- **詳細**: `DECISIONS-DETAILED.md#ADR-040`
+
+### ADR-041: Controller-based 而非 Minimal API ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-08
+- **摘要**: 使用傳統 Controller Pattern 提供更清晰的結構和測試性
+- **詳細**: `DECISIONS-DETAILED.md#ADR-041`
+
+### ADR-042: Extension Method Pattern 進行 DI 註冊 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-08
+- **摘要**: 每層提供 AddXxx() 擴展方法，Program.cs 保持簡潔
+- **詳細**: `DECISIONS-DETAILED.md#ADR-042`
+
+### ADR-043: LINE Bot SDK Singleton 生命週期 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-08
+- **摘要**: Bot 實例註冊為 Singleton，無狀態且減少實例建立開銷
+- **詳細**: `DECISIONS-DETAILED.md#ADR-043`
+
+### ADR-044: Swagger 僅啟用於開發環境 ✨ NEW
+- **狀態**: 已採納
+- **日期**: 2025-11-08
+- **摘要**: Swagger UI 只在 Development 環境啟用，避免生產環境暴露 API 資訊
+- **詳細**: `DECISIONS-DETAILED.md#ADR-044`
+
+---
+
+**最後更新**: 2025-11-08
