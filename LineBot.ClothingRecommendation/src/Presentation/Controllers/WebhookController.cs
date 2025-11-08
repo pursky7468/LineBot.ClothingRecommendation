@@ -51,10 +51,10 @@ public class WebhookController : ControllerBase
             var requestBody = await reader.ReadToEndAsync();
 
             // 2. 解析 LINE Webhook 事件
-            var events = _lineBot.ReceivedMessage(requestBody);
+            var receivedMessages = isRock.LineBot.Utility.Parsing(requestBody);
 
             // 3. 處理每個事件
-            foreach (var ev in events)
+            foreach (var ev in receivedMessages.events)
             {
                 // 目前只處理文字訊息
                 if (ev.type != "message" || ev.message.type != "text")
